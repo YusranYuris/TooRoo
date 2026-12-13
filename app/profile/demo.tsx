@@ -15,6 +15,7 @@ export default function Demo() {
     <PlaceholderScreen backTo="/(tabs)/profile" title={COPY['prof.demo']} description={DEMO_COPY.label}>
       <PrimaryButton label={DEMO_COPY.reminder} disabled={pending} onPress={() => run('reminder')} />
       <PrimaryButton label={DEMO_COPY.nudge} disabled={pending} onPress={() => run('nudge')} />
+      <PrimaryButton label={DEMO_COPY.morning} disabled={pending} onPress={() => run('morning')} />
       {(pending || result) && (
         <Text accessibilityLiveRegion="polite" style={styles.status}>
           {DEMO_COPY[pending || !result ? 'pending' : result]}

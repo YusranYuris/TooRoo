@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { ONBOARDING_RULES } from '../../config/rules';
+import { MORNING_RULES, ONBOARDING_RULES, RULES } from '../../config/rules';
 import { ONBOARDING_COPY } from '../../content/onboarding';
 import { HOURS_PER_DAY, MINUTES_PER_HOUR } from '../../domain/time';
 import { theme } from '../theme';
@@ -28,6 +28,13 @@ const OPTIONS = {
     minutes: makeMinutes(ONBOARDING_RULES.WAKE_MINUTE_STEP),
     hourLabel: ONBOARDING_COPY.wakeHours,
     minuteLabel: ONBOARDING_COPY.wakeMinutes,
+  },
+  // Koreksi jam tidur di log pagi: seluruh jendela malam 18.00–11.55.
+  log: {
+    hours: makeHours(RULES.NIGHT_START_HOUR, RULES.NIGHT_END_HOUR - 1),
+    minutes: makeMinutes(MORNING_RULES.EDIT_MINUTE_STEP),
+    hourLabel: ONBOARDING_COPY.bedtimeHours,
+    minuteLabel: ONBOARDING_COPY.bedtimeMinutes,
   },
 };
 

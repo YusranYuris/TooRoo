@@ -7,6 +7,7 @@ export const MINUTES_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR;
 const NIGHT_START_MIN = RULES.NIGHT_START_HOUR * MINUTES_PER_HOUR;
 const NIGHT_END_MIN = RULES.NIGHT_END_HOUR * MINUTES_PER_HOUR;
 export const MIDNIGHT_NIGHT_MIN = MINUTES_PER_DAY - NIGHT_START_MIN;
+export const NIGHT_END_NIGHT_MIN = MIDNIGHT_NIGHT_MIN + NIGHT_END_MIN;
 
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
@@ -31,6 +32,15 @@ export function fromNight(nightDate: NightDate, nightMin: NightMin): Date {
   // Use local wall-clock arithmetic so a DST change does not shift the requested hour.
   date.setHours(RULES.NIGHT_START_HOUR, nightMin);
   return date;
+}
+
+export function minOfDayToNightMin(minutes: MinOfDay): NightMin {
+  return (minutes - NIGHT_START_MIN + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+}
+
+/** Bulatkan ke kelipatan `step` tanpa melewati batas akhir malam (12.00). */
+export function snapNightMin(nightMin: NightMin, step: number): NightMin {
+  return Math.min(NIGHT_END_NIGHT_MIN - step, Math.round(nightMin / step) * step);
 }
 
 export function formatNightMin(nightMin: NightMin): string {

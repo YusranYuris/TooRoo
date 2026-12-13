@@ -1,4 +1,4 @@
-import { cardOpacity, homeView } from '../home';
+import { cardOpacity, homeCards, homeView } from '../home';
 import { createPendingNight } from '../nights';
 import { createFirstWeek } from '../onboarding';
 import type { AppState, Night } from '../types';
@@ -43,4 +43,17 @@ test('malam dilewati hanya bisa dibatalkan sebelum waktu reminder', () => {
 
 test('siang hari menunggu malam berikutnya', () => {
   expect(homeView(state(), at(13, 13))).toMatchObject({ phase: 'idle', nightDate: date, nightMode: false });
+});
+
+test('mulai 04.00 Beranda memakai versi pagi', () => {
+  expect(homeView(state(), at(14, 7))).toMatchObject({ phase: 'idle', morning: true, nightDate: '2026-12-14' });
+});
+
+test('urutan kartu mengikuti tabel prioritas', () => {
+  const morning = { phase: 'idle', morning: true } as const;
+  expect(homeCards({ view: morning, hasLog: true, weekReady: true, notificationsEnabled: false }))
+    .toEqual(['log', 'weekReady', 'targetTonight', 'calmNote', 'notifOff']);
+  const night = { phase: 'countdown', morning: false } as const;
+  expect(homeCards({ view: night, hasLog: false, weekReady: true, notificationsEnabled: false }))
+    .toEqual(['weekReady', 'countdown', 'notifOff']);
 });

@@ -18,6 +18,14 @@ const PATHS = {
   leaf: 'M5 19C4 9 10 4 20 4c0 10-5 16-15 15Zm0 0 9-9',
   log: 'M4 6h16v14H4z M8 3v6 M16 3v6 M4 10h16',
   insight: 'M3 17l5-5 4 3 8-8 M16 7h4v4',
+  phone: 'M7 2h10v20H7z M11 18h2',
+  laptop: 'M5 5h14v11H5z M2 20h20',
+  play: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z M10 8l6 4-6 4z',
+  chat: 'M4 4h16v13H9l-5 4z',
+  game: 'M7 7h10a5 5 0 0 1 5 5v2a3 3 0 0 1-5.4 1.8L15 14H9l-1.6 1.8A3 3 0 0 1 2 14v-2a5 5 0 0 1 5-5Z M7 9v4 M5 11h4 M16 11h.1',
+  note: 'M4 6h12 M4 11h8 M4 16h5 M14 19l1-3 5-5 2 2-5 5z',
+  pencil: 'M4 20l1-4L16 5l3 3L8 19z',
+  sunrise: 'M7 17a5 5 0 0 1 10 0 M3 17h18 M5 21h14 M12 4v4 M5 9l2 2 M19 9l-2 2',
   profile: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z',
 } as const;
 

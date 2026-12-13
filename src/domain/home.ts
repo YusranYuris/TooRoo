@@ -1,5 +1,5 @@
 import { HOME_RULES, RULES } from '../config/rules';
-import { resolveNight } from './nights';
+import { isMorningLogTime, resolveNight } from './nights';
 import { formatLocalDate, MIDNIGHT_NIGHT_MIN, MINUTES_PER_HOUR, fromNight, toNight } from './time';
 import type { AppState, NightDate, NightMin } from './types';
 
@@ -13,6 +13,7 @@ export interface HomeView {
   minutesLeft: number;
   cardOpacity: number;
   nightMode: boolean;
+  morning: boolean;
 }
 
 const MILLISECONDS_PER_MINUTE = 60_000;
@@ -30,9 +31,11 @@ export function homeView(
   if (!state.goal) return null;
   const hour = at.getHours();
   const nightMode = hour >= RULES.NIGHT_START_HOUR || hour < HOME_RULES.NIGHT_MODE_END_HOUR;
-  const base = { minutesLeft: 0, cardOpacity: 1, nightMode };
+  const morning = isMorningLogTime(at);
+  const base = { minutesLeft: 0, cardOpacity: 1, nightMode, morning };
 
-  const current = toNight(at);
+  // Mulai 04.00 Beranda beralih ke versi pagi, bukan kartu malam yang lalu.
+  const current = morning ? null : toNight(at);
   const night = current && resolveNight(state, current.nightDate);
   if (current && night && (night.status === 'pending' || night.status === 'skipped')) {
     const { nightDate, targetMin } = night;
@@ -57,4 +60,23 @@ export function homeView(
   const upcoming = formatLocalDate(at);
   const targetMin = resolveNight(state, upcoming)?.targetMin ?? state.goal.currentTargetMin;
   return { ...base, phase: 'idle', nightDate: upcoming, targetMin };
+}
+
+export type HomeCard = 'log' | 'weekReady' | Exclude<HomePhase, 'idle'> | 'empty' | 'targetTonight' | 'calmNote' | 'notifOff';
+
+/** Urutan kartu mengikuti prioritas docs/03 H (sheet pemicu, prioritas 1, di luar daftar ini). */
+export function homeCards({ view, hasLog, weekReady, notificationsEnabled }: {
+  view: Pick<HomeView, 'phase' | 'morning'>;
+  hasLog: boolean;
+  weekReady: boolean;
+  notificationsEnabled: boolean;
+}): HomeCard[] {
+  const cards: HomeCard[] = [];
+  if (hasLog) cards.push('log');
+  if (weekReady) cards.push('weekReady');
+  if (view.morning) cards.push('targetTonight', 'calmNote');
+  else if (view.phase !== 'idle') cards.push(view.phase);
+  else if (notificationsEnabled) cards.push('empty');
+  if (!notificationsEnabled) cards.push('notifOff');
+  return cards;
 }

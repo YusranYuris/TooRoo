@@ -140,7 +140,9 @@ async function addDemoNotification(
   const at = now();
   const date = new Date(at.getTime() + DEMO_NOTIFICATION_DELAY_SECONDS * MILLISECONDS_PER_SECOND);
   let plan: PlannedNotification;
-  if (kind === 'reminder') {
+  if (kind === 'morning') {
+    plan = { kind, date, title: COPY['notif.morning.title'], body: COPY['notif.morning.body'] };
+  } else if (kind === 'reminder') {
     plan = {
       kind, date,
       title: COPY['notif.reminder.title'].replace('{target}', formatNightMin(night.targetMin)),

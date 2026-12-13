@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 import {
   KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet,
   Text, View, useWindowDimensions,
@@ -14,11 +14,12 @@ import { theme } from '../theme';
 interface BottomSheetProps extends PropsWithChildren {
   visible: boolean;
   title: string;
+  icon?: ReactNode;
   onClose: () => void;
   onDismiss?: () => void;
 }
 
-export function BottomSheet({ visible, title, onClose, onDismiss, children }: BottomSheetProps) {
+export function BottomSheet({ visible, title, icon, onClose, onDismiss, children }: BottomSheetProps) {
   const { height } = useWindowDimensions();
   const { mounted, pan, sheetStyle, scrimStyle } = useBottomSheetMotion(visible, height, onClose, onDismiss);
 
@@ -52,6 +53,7 @@ export function BottomSheet({ visible, title, onClose, onDismiss, children }: Bo
                   </Pressable>
                 </GestureDetector>
                 <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+                  {icon && <View style={styles.icon}>{icon}</View>}
                   <Text accessibilityRole="header" style={styles.title}>{title}</Text>
                   {children}
                 </ScrollView>
@@ -79,5 +81,9 @@ const styles = StyleSheet.create({
   handle: { width: theme.space(10), height: theme.space(1), borderRadius: theme.radius.chip, backgroundColor: theme.color.neutralBar },
   pressed: { opacity: 0.76 },
   content: { paddingHorizontal: theme.space(5), paddingBottom: theme.space(5), gap: theme.space(4) },
+  icon: {
+    alignSelf: 'center', alignItems: 'center', justifyContent: 'center', width: theme.tapTarget, height: theme.tapTarget,
+    borderRadius: theme.radius.chip, backgroundColor: theme.color.surfaceAlt,
+  },
   title: { textAlign: 'center', fontFamily: theme.font.family, color: theme.color.text, fontSize: theme.font.heading },
 });

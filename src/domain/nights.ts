@@ -1,5 +1,5 @@
-import { RULES } from '../config/rules';
-import { toNight } from './time';
+import { MORNING_RULES, RULES } from '../config/rules';
+import { formatLocalDate, fromNight, NIGHT_END_NIGHT_MIN, shiftNightDate, toNight } from './time';
 import type { AppState, Night, NightDate, NightMin } from './types';
 
 export function createPendingNight(nightDate: NightDate, targetMin: NightMin): Night {
@@ -52,4 +52,37 @@ export function isHit(night: Night): boolean {
   return night.status === 'confirmed'
     && night.actualMin !== null
     && night.actualMin <= night.targetMin + RULES.HIT_TOLERANCE_MIN;
+}
+
+export function isMorningLogTime(at: Date): boolean {
+  const hour = at.getHours();
+  return hour >= MORNING_RULES.LOG_FROM_HOUR && hour < RULES.NIGHT_END_HOUR;
+}
+
+/** Malam terakhir yang sudah bisa dicatat: berganti setiap pukul 04.00. */
+export function lastNightDate(at: Date): NightDate {
+  const shifted = new Date(at);
+  shifted.setHours(at.getHours() - MORNING_RULES.LOG_FROM_HOUR);
+  return shiftNightDate(formatLocalDate(shifted), -1);
+}
+
+export function confirmNight(night: Night, actualMin: NightMin = guessBedtime(night)): Night {
+  const confirmed: Night = { ...night, status: 'confirmed', guessMin: guessBedtime(night), actualMin };
+  return { ...confirmed, hit: isHit(confirmed) };
+}
+
+export function needsTrigger(night: Night): boolean {
+  return night.status === 'confirmed' && night.hit === false && night.triggerId === null && !night.triggerSkipped;
+}
+
+/** Malam `pending` yang sudah lewat pukul 12.00 memakai dugaan (UC-07 3f). */
+export function promoteProvisional(nights: AppState['nights'], now: Date): AppState['nights'] {
+  let result = nights;
+  for (const night of Object.values(nights)) {
+    if (night.status !== 'pending' || now < fromNight(night.nightDate, NIGHT_END_NIGHT_MIN)) continue;
+    const guess = guessBedtime(night);
+    if (result === nights) result = { ...nights };
+    result[night.nightDate] = { ...night, status: 'provisional', guessMin: guess, actualMin: guess };
+  }
+  return result;
 }

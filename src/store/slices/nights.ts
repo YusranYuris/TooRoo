@@ -2,9 +2,10 @@ import type { StateCreator } from 'zustand';
 
 import { RULES } from '../../config/rules';
 import { now } from '../../domain/clock';
-import { resolveNight } from '../../domain/nights';
+import { confirmNight, isMorningLogTime, lastNightDate, needsTrigger, promoteProvisional, resolveNight } from '../../domain/nights';
 import { formatLocalDate, fromNight, toNight } from '../../domain/time';
-import type { AppState, Deferral, Night, NightDate } from '../../domain/types';
+import type { TriggerId } from '../../content/triggers';
+import type { AppState, Deferral, Night, NightDate, NightMin } from '../../domain/types';
 import { rescheduleAll } from '../../notifications/scheduler';
 import type { AppStore } from '../useAppStore';
 
@@ -16,6 +17,11 @@ export interface NightsSlice extends Pick<AppState, 'nights'> {
   skipNight: (nightDate: NightDate) => boolean;
   unskipNight: (nightDate: NightDate) => boolean;
   rescheduleNotifications: () => Promise<void>;
+  promoteNights: () => void;
+  confirmLastNight: (nightDate: NightDate, actualMin?: NightMin) => boolean;
+  skipLastNight: (nightDate: NightDate) => boolean;
+  saveTrigger: (nightDate: NightDate, triggerId: TriggerId, note: string) => boolean;
+  skipTrigger: (nightDate: NightDate) => boolean;
 }
 
 export const createNightsSlice: StateCreator<AppStore, [], [], NightsSlice> = (set, get) => {
@@ -32,6 +38,20 @@ export const createNightsSlice: StateCreator<AppStore, [], [], NightsSlice> = (s
 
   const rescheduleNotifications = () => rescheduleAll(get, (update) => set(update));
 
+  /** Malam yang boleh dijawab lewat kartu log pagi. */
+  function morningNight(nightDate: NightDate): Night | null {
+    const at = now();
+    if (!isMorningLogTime(at) || nightDate !== lastNightDate(at)) return null;
+    const night = resolveNight(get(), nightDate);
+    return night?.status === 'pending' ? night : null;
+  }
+
+  const answerMorning = (night: Night) => {
+    saveNight(night);
+    void rescheduleNotifications().catch(() => {});
+    return true;
+  };
+
   return {
     nights: {},
     rescheduleNotifications,
@@ -44,8 +64,34 @@ export const createNightsSlice: StateCreator<AppStore, [], [], NightsSlice> = (s
       const night = resolveNight(state, date);
       if (night) saveNight(night);
     },
+    promoteNights: () => {
+      const nights = promoteProvisional(get().nights, now());
+      if (nights !== get().nights) set({ nights });
+    },
+    confirmLastNight: (nightDate, actualMin) => {
+      const night = morningNight(nightDate);
+      return night ? answerMorning(confirmNight(night, actualMin)) : false;
+    },
+    skipLastNight: (nightDate) => {
+      const night = morningNight(nightDate);
+      return night ? answerMorning({ ...night, status: 'skipped' }) : false;
+    },
+    saveTrigger: (nightDate, triggerId, note) => {
+      const night = get().nights[nightDate];
+      if (!night || !needsTrigger(night)) return false;
+      saveNight({ ...night, triggerId, triggerNote: note.trim() || null });
+      return true;
+    },
+    skipTrigger: (nightDate) => {
+      const night = get().nights[nightDate];
+      if (!night || !needsTrigger(night)) return false;
+      saveNight({ ...night, triggerSkipped: true });
+      return true;
+    },
     recordAppBackground: () => {
       const at = now();
+      // Membuka TooRoo di pagi hari bukan petunjuk jam tidur.
+      if (isMorningLogTime(at)) return;
       const night = currentPendingNight(at);
       if (night) saveNight({ ...night, lastAppBackgroundAt: at.toISOString() });
     },
