@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { Tabs } from 'expo-router/js-tabs';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,12 +16,13 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      screenListeners={{ tabPress: () => { void Haptics.selectionAsync().catch(() => {}); } }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: theme.color.accent,
         tabBarInactiveTintColor: theme.color.textMuted,
         tabBarLabelPosition: 'below-icon',
-        tabBarStyle: [styles.bar, { height: theme.tapTarget + bottom + labelGrowth }],
+        tabBarStyle: [styles.bar, { height: theme.space(16) + bottom + labelGrowth }],
         tabBarLabelStyle: styles.label,
       }}
     >
@@ -33,6 +35,6 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: theme.color.tabBar, borderTopColor: theme.color.border },
-  label: { fontFamily: theme.font.family, fontSize: theme.font.small },
+  bar: { backgroundColor: theme.color.tabBar, borderTopColor: theme.color.border, paddingTop: theme.space(1.5) },
+  label: { fontFamily: theme.font.medium, fontSize: theme.font.small },
 });

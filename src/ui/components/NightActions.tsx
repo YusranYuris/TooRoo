@@ -16,9 +16,9 @@ interface NightActionsProps {
 export function NightActions({ onReady, onDefer, onSkip }: NightActionsProps) {
   return (
     <View style={styles.actions}>
-      <PrimaryButton label={COPY['home.ready']} icon={<AppIcon name="home" color={theme.color.accentText} filled />} onPress={onReady} />
-      <SecondaryButton label={COPY['home.later']} icon={<AppIcon name="alarm" color={theme.color.text} />} onPress={onDefer} />
-      <OnboardingLink label={COPY['home.skip']} onPress={onSkip} />
+      <PrimaryButton pill large label={COPY['home.ready']} icon={<AppIcon name="home" color={theme.color.accentText} filled />} onPress={onReady} />
+      <SecondaryButton pill label={COPY['home.later']} icon={<AppIcon name="alarm" color={theme.color.text} />} onPress={onDefer} />
+      <OnboardingLink small label={COPY['home.skip']} onPress={onSkip} />
     </View>
   );
 }

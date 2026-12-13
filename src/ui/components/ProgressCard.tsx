@@ -5,6 +5,7 @@ import type { useWeekSummary } from '../../hooks/useWeekSummary';
 import { theme } from '../theme';
 import { AppIcon } from './AppIcon';
 import { Card } from './Card';
+import { IconBadge } from './IconBadge';
 import { OnboardingText } from './OnboardingText';
 
 type Progress = NonNullable<NonNullable<ReturnType<typeof useWeekSummary>['summary']>['progress']>;
@@ -13,7 +14,7 @@ export function ProgressCard({ badge, sentence, intention }: Progress) {
   return (
     <Card style={styles.card}>
       <View style={styles.row}>
-        <AppIcon name="leaf" size={theme.space(7)} />
+        <IconBadge name="leaf" square />
         <View style={styles.flex}>
           <OnboardingText variant="heading">{COPY['prog.title']}</OnboardingText>
           <OnboardingText variant="small">{COPY['prog.subtitle']}</OnboardingText>

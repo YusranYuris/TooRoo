@@ -21,7 +21,7 @@ export function DeferOption({ label, detail, onPress }: DeferOptionProps) {
       }}
       style={({ pressed }) => [styles.option, pressed && styles.pressed]}
     >
-      <OnboardingText variant="heading">{label}</OnboardingText>
+      <OnboardingText variant="heading" style={styles.label}>{label}</OnboardingText>
       <OnboardingText variant="small">{detail}</OnboardingText>
     </Pressable>
   );
@@ -32,5 +32,6 @@ const styles = StyleSheet.create({
     flexGrow: 1, flexBasis: '45%', alignItems: 'center', gap: theme.space(1),
     padding: theme.space(4), borderRadius: theme.radius.button, backgroundColor: theme.color.surfaceAlt,
   },
-  pressed: { backgroundColor: theme.color.chipWarm },
+  pressed: { backgroundColor: theme.color.chipWarm, transform: [{ scale: 0.98 }] },
+  label: { color: theme.color.accentSoft, textAlign: 'center' },
 });

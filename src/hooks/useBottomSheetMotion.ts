@@ -26,13 +26,14 @@ export function useBottomSheetMotion(visible: boolean, height: number, onClose: 
   useEffect(() => {
     if (!mounted) return;
     dismissing.set(false);
-    offset.set(withTiming(visible ? 0 : height, TIMING, (finished) => {
+    const timing = visible ? TIMING : { ...TIMING, duration: theme.motion.quick, easing: Easing.in(Easing.cubic) };
+    offset.set(withTiming(visible ? 0 : height, timing, (finished) => {
       if (finished && !visible) {
         scheduleOnRN(setMounted, false);
         if (onDismiss) scheduleOnRN(onDismiss);
       }
     }));
-    opacity.set(withTiming(visible ? 1 : 0, TIMING));
+    opacity.set(withTiming(visible ? 1 : 0, timing));
     return () => {
       cancelAnimation(offset);
       cancelAnimation(opacity);

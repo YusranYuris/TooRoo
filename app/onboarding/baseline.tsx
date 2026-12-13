@@ -11,6 +11,7 @@ import { useOnboardingRoute } from '@/hooks/useOnboardingRoute';
 import { AppIcon } from '@/ui/components/AppIcon';
 import { BottomSheet } from '@/ui/components/BottomSheet';
 import { Card } from '@/ui/components/Card';
+import { IconBadge } from '@/ui/components/IconBadge';
 import { Chip } from '@/ui/components/Chip';
 import { OnboardingLink } from '@/ui/components/OnboardingLink';
 import { OnboardingText } from '@/ui/components/OnboardingText';
@@ -34,7 +35,7 @@ export default function Baseline() {
     <ScreenContainer>
       <View style={styles.header}>
         <OnboardingLink label={FOUNDATION_COPY.back} back onPress={baseline.back} />
-        <View style={styles.step}><Chip label={COPY['ob.base.step']} warm /></View>
+        <View style={styles.step}><Chip label={COPY['ob.base.step']} dot /></View>
       </View>
       <View style={styles.heading}>
         <OnboardingText variant="title" accessibilityRole="header">{COPY['ob.base.bedQ']}</OnboardingText>
@@ -49,13 +50,17 @@ export default function Baseline() {
         <OnboardingText variant="small" style={styles.center}>{COPY['ob.base.bedHint']}</OnboardingText>
       </Card>
       <Card>
-        <OnboardingText variant="heading" accessibilityRole="header">{wakeQuestion}</OnboardingText>
+        <View style={styles.header}>
+          <OnboardingText variant="heading" accessibilityRole="header" style={styles.grow}>{wakeQuestion}</OnboardingText>
+          <IconBadge name="sunrise" />
+        </View>
         <OnboardingText variant="small">{COPY['ob.base.wakeSub']}</OnboardingText>
         <View style={styles.presets}>
           {PRESETS.map((time) => (
-            <Chip key={time} label={formatMinOfDay(time)} solidSelected selected={baseline.wake === time} onPress={() => baseline.selectWake(time)} />
+            <Chip key={time} tile label={formatMinOfDay(time)} solidSelected selected={baseline.wake === time} onPress={() => baseline.selectWake(time)} />
           ))}
           <Chip
+            tile
             label={custom ? formatMinOfDay(baseline.wake) : COPY['ob.base.wakeCustom']}
             accessibilityLabel={custom ? `${COPY['ob.base.wakeCustom']} ${formatMinOfDay(baseline.wake)}` : COPY['ob.base.wakeCustom']}
             solidSelected
@@ -63,15 +68,18 @@ export default function Baseline() {
             onPress={baseline.openWake}
           />
         </View>
-        <OnboardingLink label={COPY['ob.base.wakeVaries']} onPress={baseline.toggleEarliest} />
+        <OnboardingLink small label={COPY['ob.base.wakeVaries']} onPress={baseline.toggleEarliest} />
       </Card>
       <Card style={styles.info}>
-        <AppIcon name="info" />
+        <AppIcon name="leaf" />
         <OnboardingText variant="small" style={styles.grow}>{COPY['ob.base.info']}</OnboardingText>
       </Card>
       {baseline.largeGap && <OnboardingText variant="accent">{COPY['ob.base.largeGap']}</OnboardingText>}
       {baseline.invalid && <OnboardingText variant="accent" accessibilityLiveRegion="polite">{COPY['ob.base.invalid']}</OnboardingText>}
-      <PrimaryButton label={COPY['ob.base.next']} onPress={baseline.next} />
+      <PrimaryButton
+        label={COPY['ob.base.next']}
+        iconRight={<AppIcon name="arrow" color={theme.color.accentText} />}
+        onPress={baseline.next} />
       <BottomSheet visible={baseline.editingWake} title={wakeQuestion} onClose={baseline.closeWake}>
         <OnboardingTimeWheel mode="wake" value={baseline.customWake} onChange={baseline.setCustomWake} />
         <PrimaryButton label={ONBOARDING_COPY.saveWake} onPress={baseline.saveWake} />
@@ -87,5 +95,5 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   grow: { flex: 1 },
   presets: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(2) },
-  info: { flexDirection: 'row', alignItems: 'center' },
+  info: { flexDirection: 'row', alignItems: 'center', gap: theme.space(3) },
 });

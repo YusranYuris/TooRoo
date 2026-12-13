@@ -1,4 +1,6 @@
 import { Outfit_400Regular } from '@expo-google-fonts/outfit/400Regular';
+import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium';
+import { Outfit_600SemiBold } from '@expo-google-fonts/outfit/600SemiBold';
 import { useFonts } from 'expo-font';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -27,7 +29,11 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ [theme.font.family]: Outfit_400Regular });
+  const [fontsLoaded, fontError] = useFonts({
+    [theme.font.family]: Outfit_400Regular,
+    [theme.font.medium]: Outfit_500Medium,
+    [theme.font.semibold]: Outfit_600SemiBold,
+  });
   const hydrated = useStoreHydration();
   const hasProfile = useAppStore((state) => state.profile !== null);
   useNotificationSetup(hydrated && hasProfile);

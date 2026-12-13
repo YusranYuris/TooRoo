@@ -11,6 +11,9 @@ export interface ButtonProps {
   disabled?: boolean;
   warm?: boolean;
   icon?: ReactNode;
+  iconRight?: ReactNode;
+  pill?: boolean;
+  large?: boolean;
 }
 
 export function Button({
@@ -20,6 +23,9 @@ export function Button({
   disabled = false,
   warm = false,
   icon,
+  iconRight,
+  pill = false,
+  large = false,
   variant,
 }: ButtonProps & { variant: 'primary' | 'secondary' }) {
   const primary = variant === 'primary';
@@ -40,12 +46,15 @@ export function Button({
         styles.button,
         primary ? styles.primary : styles.secondary,
         primary && warm && styles.warm,
+        pill && styles.pill,
+        large && styles.large,
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}
     >
       {icon}
       <Text style={[styles.label, primary && styles.primaryLabel]}>{label}</Text>
+      {iconRight}
     </Pressable>
   );
 }
@@ -64,8 +73,10 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: theme.color.accent },
   warm: { backgroundColor: theme.color.accentSoft },
   secondary: { backgroundColor: theme.color.surfaceAlt },
-  pressed: { opacity: 0.76 },
+  pill: { borderRadius: theme.radius.chip },
+  large: { minHeight: theme.space(14) },
+  pressed: { opacity: 0.76, transform: [{ scale: 0.98 }] },
   disabled: { opacity: 0.5 },
-  label: { flexShrink: 1, color: theme.color.text, fontFamily: theme.font.family, fontSize: theme.font.body, textAlign: 'center' },
+  label: { flexShrink: 1, color: theme.color.text, fontFamily: theme.font.medium, fontSize: theme.font.body, textAlign: 'center' },
   primaryLabel: { color: theme.color.accentText },
 });

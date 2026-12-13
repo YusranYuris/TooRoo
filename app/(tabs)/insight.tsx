@@ -26,9 +26,12 @@ export default function Insight() {
     <ScreenContainer edges={['top', 'left', 'right']}>
       <TabHeader title={FOUNDATION_COPY.tabs.insight} avatar />
       <View style={styles.titleRow}>
-        <View>
-          <OnboardingText variant="small">{COPY['ins.kicker']}</OnboardingText>
-          <OnboardingText variant="heading">{COPY['ins.title']}</OnboardingText>
+        <View style={styles.titleText}>
+          <View style={styles.kicker}>
+            <View style={styles.dot} />
+            <OnboardingText variant="small">{COPY['ins.kicker']}</OnboardingText>
+          </View>
+          <OnboardingText variant="heading" accessibilityRole="header" style={styles.title}>{COPY['ins.title']}</OnboardingText>
         </View>
         {summary && <Chip label={summary.range} />}
       </View>
@@ -41,7 +44,10 @@ export default function Insight() {
           <TriggerBreakdownCard {...summary.triggers} />
           {summary.progress && <ProgressCard {...summary.progress} />}
           {summary.ready && (
-            <PrimaryButton label={COPY['ins.toReflection']} onPress={() => router.push('/insight/reflection')} />
+            <PrimaryButton
+              label={COPY['ins.toReflection']}
+              iconRight={<AppIcon name="arrow" color={theme.color.accentText} />}
+              onPress={() => router.push('/insight/reflection')} />
           )}
           {summary.progress && (
             <SecondaryButton label={COPY['ins.share']} icon={<AppIcon name="share" color={theme.color.text} />} onPress={share} />
@@ -54,4 +60,8 @@ export default function Insight() {
 
 const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: theme.space(2) },
+  titleText: { flexShrink: 1, gap: theme.space(1) },
+  kicker: { flexDirection: 'row', alignItems: 'center', gap: theme.space(2) },
+  dot: { width: theme.space(2), height: theme.space(2), borderRadius: theme.radius.chip, backgroundColor: theme.color.accentSoft },
+  title: { fontSize: theme.font.headline },
 });

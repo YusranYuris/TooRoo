@@ -12,7 +12,7 @@ export function MorningHeader({ dateLabel }: { dateLabel: string }) {
         <AppIcon name="sunrise" size={theme.space(4)} />
         <OnboardingText variant="small">{dateLabel}</OnboardingText>
       </View>
-      <OnboardingText variant="title" accessibilityRole="header">{COPY['home.morning.title']}</OnboardingText>
+      <OnboardingText variant="title" accessibilityRole="header" style={styles.title}>{COPY['home.morning.title']}</OnboardingText>
       <OnboardingText variant="small">{COPY['home.morning.sub']}</OnboardingText>
     </View>
   );
@@ -20,6 +20,7 @@ export function MorningHeader({ dateLabel }: { dateLabel: string }) {
 
 const styles = StyleSheet.create({
   container: { gap: theme.space(2) },
+  title: { fontSize: theme.font.headline },
   date: {
     flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: theme.space(2),
     backgroundColor: theme.color.surfaceAlt, borderRadius: theme.radius.chip,

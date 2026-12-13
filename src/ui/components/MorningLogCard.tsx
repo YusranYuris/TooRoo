@@ -5,6 +5,7 @@ import { theme } from '../theme';
 import { AppIcon } from './AppIcon';
 import { Card } from './Card';
 import { Chip } from './Chip';
+import { MoonDecor } from './MoonDecor';
 import { OnboardingLink } from './OnboardingLink';
 import { OnboardingText } from './OnboardingText';
 import { PrimaryButton } from './PrimaryButton';
@@ -22,7 +23,8 @@ interface MorningLogCardProps {
 export function MorningLogCard({ guess, target, delta, onConfirm, onEdit, onSkip }: MorningLogCardProps) {
   return (
     <Card style={styles.card}>
-      <Chip label={COPY['home.log.chip']} />
+      <MoonDecor />
+      <Chip label={COPY['home.log.chip']} icon={<AppIcon name="signal" size={theme.space(4)} />} />
       <OnboardingText variant="heading">{COPY['home.log.question'].replace('{guess}', guess)}</OnboardingText>
       <OnboardingText style={styles.guess}>
         {guess} <OnboardingText variant="heading" style={styles.zone}>WIB</OnboardingText>
@@ -40,16 +42,19 @@ export function MorningLogCard({ guess, target, delta, onConfirm, onEdit, onSkip
           <SecondaryButton label={COPY['home.log.edit']} icon={<AppIcon name="pencil" color={theme.color.text} />} onPress={onEdit} />
         </View>
       </View>
-      <OnboardingLink label={COPY['home.log.skip']} onPress={onSkip} />
+      <OnboardingLink small label={COPY['home.log.skip']} onPress={onSkip} />
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: theme.space(3), padding: theme.space(5) },
-  guess: { fontSize: theme.font.display },
+  card: { gap: theme.space(4), padding: theme.space(5), overflow: 'hidden' },
+  guess: { fontFamily: theme.font.semibold, fontSize: theme.font.display },
   zone: { color: theme.color.accentSoft },
-  targetRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.space(2) },
+  targetRow: {
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.space(2),
+    padding: theme.space(3), borderRadius: theme.radius.button, backgroundColor: theme.color.bg,
+  },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(2) },
   yes: { flexGrow: 2, flexBasis: '55%' },
   edit: { flexGrow: 1, flexBasis: '30%' },

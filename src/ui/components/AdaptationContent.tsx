@@ -8,6 +8,8 @@ import { AppIcon } from './AppIcon';
 import { Card } from './Card';
 import { ChoiceOption } from './ChoiceOption';
 import { Chip } from './Chip';
+import { IconBadge } from './IconBadge';
+import { MoonDecor } from './MoonDecor';
 import { OnboardingText } from './OnboardingText';
 import { PrimaryButton } from './PrimaryButton';
 import { SecondaryButton } from './SecondaryButton';
@@ -25,14 +27,15 @@ export function AdaptationContent({ content, answered, options, accept, reject, 
 
   return (
     <>
-      <OnboardingText variant="accent" style={styles.center}>{COPY['adapt.chip']}</OnboardingText>
       <Card style={styles.card}>
+        <MoonDecor />
         {!diagnostic && (
           <View style={styles.times}>
             <View style={styles.time}>
               <OnboardingText variant="small">{COPY['adapt.current']}</OnboardingText>
               <OnboardingText variant="title" style={to && styles.old}>{from}</OnboardingText>
             </View>
+            {to && <IconBadge name="arrow" />}
             {to && (
               <View style={[styles.time, styles.proposed]}>
                 <OnboardingText variant="accent">{COPY['adapt.proposed']}</OnboardingText>
@@ -41,8 +44,8 @@ export function AdaptationContent({ content, answered, options, accept, reject, 
             )}
           </View>
         )}
-        <Chip label={chip} warm />
-        <OnboardingText variant="muted">{reason}</OnboardingText>
+        <Chip label={chip} warm icon={<AppIcon name="clock" size={theme.space(4)} />} />
+        <OnboardingText variant="muted" style={styles.reason}>{reason}</OnboardingText>
       </Card>
       {diagnostic && (
         <View style={styles.options}>
@@ -71,12 +74,13 @@ export function AdaptationContent({ content, answered, options, accept, reject, 
 
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },
-  card: { gap: theme.space(3), backgroundColor: theme.color.bg },
-  times: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: theme.space(3) },
+  card: { gap: theme.space(3), overflow: 'hidden', backgroundColor: theme.color.tabBar, borderWidth: 1, borderColor: theme.color.border },
+  reason: { padding: theme.space(3), borderRadius: theme.radius.button, overflow: 'hidden', backgroundColor: theme.color.surfaceAlt, color: theme.color.text },
+  times: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: theme.space(3) },
   time: { gap: theme.space(1) },
   proposed: { alignItems: 'flex-end' },
-  old: { color: theme.color.textMuted, textDecorationLine: 'line-through' },
-  next: { color: theme.color.accentSoft, fontSize: theme.font.display },
+  old: { fontSize: theme.font.headline, color: theme.color.textMuted, textDecorationLine: 'line-through' },
+  next: { color: theme.color.accentSoft, fontFamily: theme.font.semibold, fontSize: theme.font.display },
   options: { gap: theme.space(2) },
   principle: { flexDirection: 'row', gap: theme.space(2), padding: theme.space(3), borderRadius: theme.radius.button, backgroundColor: theme.color.bg },
   principleTitle: { color: theme.color.text },

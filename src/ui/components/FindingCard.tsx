@@ -7,6 +7,7 @@ import { theme } from '../theme';
 import { AppIcon } from './AppIcon';
 import { Card } from './Card';
 import { Chip } from './Chip';
+import { IconBadge } from './IconBadge';
 import { OnboardingText } from './OnboardingText';
 
 type Finding = NonNullable<NonNullable<ReturnType<typeof useReflection>>['finding']>;
@@ -18,7 +19,7 @@ export function FindingCard({ second, trigger, headline, detail, answer, onAnswe
   return (
     <Card style={styles.card}>
       <View style={styles.row}>
-        <AppIcon name="home" />
+        <IconBadge name="home" square />
         <OnboardingText variant="small" style={styles.flex}>{COPY['ref.findingLabel']}</OnboardingText>
         <Chip label={INSIGHT_COPY.dataLog} />
       </View>
@@ -32,8 +33,8 @@ export function FindingCard({ second, trigger, headline, detail, answer, onAnswe
       </View>
       <OnboardingText variant="small">{COPY['ref.ask']}</OnboardingText>
       <View style={styles.actions}>
-        <Chip label={COPY['ref.yes']} selected={answer === 'yes'} onPress={() => onAnswer(true)} />
-        <Chip label={COPY['ref.no']} selected={answer === 'no'} onPress={() => onAnswer(false)} />
+        <Chip tile label={COPY['ref.yes']} icon={<AppIcon name="check" size={theme.space(4)} />} selected={answer === 'yes'} onPress={() => onAnswer(true)} />
+        <Chip tile label={COPY['ref.no']} icon={<AppIcon name="neutral" size={theme.space(4)} color={theme.color.text} />} selected={answer === 'no'} onPress={() => onAnswer(false)} />
       </View>
     </Card>
   );

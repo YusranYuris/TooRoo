@@ -4,6 +4,21 @@ import { theme } from '../theme';
 
 const PATHS = {
   back: 'M19 12H5m7 7-7-7 7-7',
+  arrow: 'M5 12h14m-7-7 7 7-7 7',
+  close: 'M6 6l12 12 M18 6 6 18',
+  history: 'M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l4 2',
+  bolt: 'M13 2 4 14h7l-1 8 9-12h-7z',
+  hourglass: 'M6 2h12 M6 22h12 M7 2v4l5 6-5 6v4 M17 2v4l-5 6 5 6v4',
+  sparkle: 'M11 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z M19 3v4 M17 5h4',
+  tune: 'M4 7h9 M17 7h3 M4 12h3 M11 12h9 M4 17h11 M19 17h1 M15 5v4 M9 10v4 M17 15v4',
+  micOff: 'M9 9v3a3 3 0 0 0 5 2 M15 10V5a3 3 0 0 0-6-1 M5 11a7 7 0 0 0 11 5.7 M19 11v1 M12 18v4 M3 3l18 18',
+  pinOff: 'M19 10c0 5-7 12-7 12s-7-7-7-12a7 7 0 0 1 14 0Z M9 10h6 M3 3l18 18',
+  eyeOff: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z M9.5 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0 M3 3l18 18',
+  medical: 'M4 8h16v12H4z M9 8V4h6v4 M12 11v6 M9 14h6',
+  signal: 'M8.5 8.5a5 5 0 0 0 0 7 M15.5 8.5a5 5 0 0 1 0 7 M5.6 5.6a9 9 0 0 0 0 12.8 M18.4 5.6a9 9 0 0 1 0 12.8 M12 12v.1',
+  touch: 'M9 12V5a2 2 0 0 1 4 0v6l5 1a2 2 0 0 1 2 2l-1 7h-8l-5-6a2 2 0 0 1 3-2z',
+  neutral: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z M8 15h8 M9 9v.1 M15 9v.1',
+  pie: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z M12 2v10h10 M12 12l-7 7',
   bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12c1 2 3 2 4 0',
   check: 'm5 12 4 4L19 6',
   chevron: 'm9 6 6 6-6 6',
@@ -34,8 +49,10 @@ const PATHS = {
   trash: 'M4 7h16 M9 7V4h6v3 M6 7l1 14h10l1-14 M10 11v6 M14 11v6',
 } as const;
 
+export type IconName = keyof typeof PATHS;
+
 interface AppIconProps {
-  name: keyof typeof PATHS;
+  name: IconName;
   color?: ColorValue;
   size?: number;
   filled?: boolean;

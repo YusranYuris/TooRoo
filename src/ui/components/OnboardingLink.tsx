@@ -10,9 +10,10 @@ interface OnboardingLinkProps {
   onPress: () => void;
   disabled?: boolean;
   back?: boolean;
+  small?: boolean;
 }
 
-export function OnboardingLink({ label, onPress, disabled = false, back = false }: OnboardingLinkProps) {
+export function OnboardingLink({ label, onPress, disabled = false, back = false, small = false }: OnboardingLinkProps) {
   return (
     <Pressable
       accessibilityLabel={label}
@@ -25,12 +26,14 @@ export function OnboardingLink({ label, onPress, disabled = false, back = false 
       }}
       style={({ pressed }) => [styles.link, (pressed || disabled) && styles.dimmed]}
     >
-      {back ? <AppIcon name="back" color={theme.color.textMuted} /> : <OnboardingText variant="muted">{label}</OnboardingText>}
+      {back ? <AppIcon name="back" color={theme.color.text} size={theme.space(6)} />
+        : <OnboardingText variant={small ? 'small' : 'muted'} style={styles.label}>{label}</OnboardingText>}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   link: { minHeight: theme.tapTarget, minWidth: theme.tapTarget, justifyContent: 'center', alignItems: 'center' },
+  label: { textAlign: 'center' },
   dimmed: { opacity: 0.65 },
 });

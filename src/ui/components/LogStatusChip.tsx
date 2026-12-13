@@ -8,7 +8,7 @@ import { AppIcon } from './AppIcon';
 import { OnboardingText } from './OnboardingText';
 import { TRIGGER_ICONS } from './TriggerPicker';
 
-function content(kind: LogKind, triggerId: TriggerId | null) {
+export function logStatus(kind: LogKind, triggerId: TriggerId | null) {
   if (kind === 'hit') return { label: COPY['log.status.hit'], icon: 'check' } as const;
   if (kind === 'skipped') return { label: COPY['log.status.skipped'], icon: null };
   if (kind === 'provisional') return { label: COPY['log.status.provisional'], icon: null };
@@ -21,7 +21,7 @@ function content(kind: LogKind, triggerId: TriggerId | null) {
 }
 
 export function LogStatusChip({ kind, triggerId }: { kind: LogKind; triggerId: TriggerId | null }) {
-  const chip = content(kind, triggerId);
+  const chip = logStatus(kind, triggerId);
   if (!chip) return null;
   const warm = kind === 'hit';
   const color = warm ? theme.color.accentSoft : theme.color.textMuted;

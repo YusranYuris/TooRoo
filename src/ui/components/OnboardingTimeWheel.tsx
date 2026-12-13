@@ -49,12 +49,14 @@ export function OnboardingTimeWheel({ mode, value, onChange }: {
   return (
     <View style={styles.row}>
       <WheelColumn
-        options={options.hours} value={hour} label={options.hourLabel}
+        side="left" options={options.hours} value={hour} label={options.hourLabel}
         onChange={(next) => onChange(next * MINUTES_PER_HOUR + minute)}
       />
-      <OnboardingText aria-hidden style={styles.separator}>.</OnboardingText>
+      <View style={styles.separatorBox}>
+        <OnboardingText aria-hidden style={styles.separator}>.</OnboardingText>
+      </View>
       <WheelColumn
-        options={options.minutes} value={minute} label={options.minuteLabel}
+        side="right" options={options.minutes} value={minute} label={options.minuteLabel}
         onChange={(next) => onChange(hour * MINUTES_PER_HOUR + next)}
       />
     </View>
@@ -63,8 +65,9 @@ export function OnboardingTimeWheel({ mode, value, onChange }: {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
-  separator: {
-    backgroundColor: theme.color.surfaceAlt, color: theme.color.accent, fontSize: theme.font.display,
-    paddingHorizontal: theme.space(1),
+  separatorBox: {
+    minHeight: theme.tapTarget, justifyContent: 'center', paddingHorizontal: theme.space(1),
+    backgroundColor: theme.color.surfaceAlt,
   },
+  separator: { color: theme.color.accent, fontFamily: theme.font.semibold, fontSize: theme.font.display },
 });

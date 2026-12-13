@@ -25,5 +25,5 @@ export function ScreenContainer({ children, scroll = true, edges }: ScreenContai
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.color.bg },
-  content: { flexGrow: 1, gap: theme.space(4), padding: theme.space(4) },
+  content: { flexGrow: 1, gap: theme.space(4), padding: theme.space(5) },
 });

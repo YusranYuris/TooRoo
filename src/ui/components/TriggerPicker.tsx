@@ -46,7 +46,7 @@ export function TriggerPicker({ onSave, onSkip, initialId = null, initialNote = 
       <OnboardingText variant="small">{COPY['trigger.noteHint']}</OnboardingText>
       <PrimaryButton
         label={COPY['trigger.save']}
-        icon={<AppIcon name="check" color={theme.color.accentText} />}
+        iconRight={<AppIcon name="check" color={theme.color.accentText} />}
         disabled={selected === null}
         onPress={() => { if (selected) onSave(selected, note); }}
       />

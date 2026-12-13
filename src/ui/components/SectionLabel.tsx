@@ -9,7 +9,8 @@ export function SectionLabel({ style, ...props }: TextProps) {
 const styles = StyleSheet.create({
   label: {
     color: theme.color.textMuted,
-    fontFamily: theme.font.family,
+    fontFamily: theme.font.medium,
+    letterSpacing: 0.6,
     fontSize: theme.font.small,
     textTransform: 'uppercase',
   },

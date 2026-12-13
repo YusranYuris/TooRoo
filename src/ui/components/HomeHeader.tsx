@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { COPY } from '../../content/copy';
 import { theme } from '../theme';
+import { AppIcon } from './AppIcon';
 import { Chip } from './Chip';
 import { OnboardingText } from './OnboardingText';
 
@@ -17,8 +18,11 @@ export function HomeHeader({ dateLabel, nightMode, target, subtitle }: HomeHeade
   return (
     <View style={styles.container}>
       <View style={styles.row}>
-        <OnboardingText variant="accent">{dateLabel}</OnboardingText>
-        {nightMode && <Chip label={COPY['home.chip.night']} />}
+        <View style={styles.date}>
+          <AppIcon name="home" size={theme.space(4)} filled />
+          <OnboardingText variant="accent">{dateLabel}</OnboardingText>
+        </View>
+        {nightMode && <Chip label={COPY['home.chip.night']} dot />}
       </View>
       <OnboardingText variant="title" accessibilityRole="header">
         {before}
@@ -33,5 +37,6 @@ export function HomeHeader({ dateLabel, nightMode, target, subtitle }: HomeHeade
 const styles = StyleSheet.create({
   container: { gap: theme.space(2) },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: theme.space(2) },
+  date: { flexDirection: 'row', alignItems: 'center', gap: theme.space(2) },
   target: { color: theme.color.accentSoft },
 });

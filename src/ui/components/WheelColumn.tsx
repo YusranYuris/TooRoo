@@ -14,9 +14,10 @@ interface WheelColumnProps {
   value: number;
   label: string;
   onChange: (value: number) => void;
+  side: 'left' | 'right';
 }
 
-export function WheelColumn({ options, value, label, onChange }: WheelColumnProps) {
+export function WheelColumn({ options, value, label, onChange, side }: WheelColumnProps) {
   const index = options.indexOf(value);
   const previous = options[index - 1];
   const next = options[index + 1];
@@ -68,7 +69,7 @@ export function WheelColumn({ options, value, label, onChange }: WheelColumnProp
             if (nativeEvent.actionName === 'increment') choose(next);
             if (nativeEvent.actionName === 'decrement') choose(previous);
           }}
-          style={[styles.slot, styles.active]}
+          style={[styles.slot, styles.active, styles[side]]}
         >
           <OnboardingText style={styles.number}>{display(value)}</OnboardingText>
         </View>
@@ -82,7 +83,9 @@ const styles = StyleSheet.create({
   column: { flex: 1 },
   slot: { minHeight: theme.tapTarget, justifyContent: 'center', alignItems: 'center', paddingHorizontal: theme.space(1) },
   active: { backgroundColor: theme.color.surfaceAlt },
+  left: { borderTopLeftRadius: theme.radius.button, borderBottomLeftRadius: theme.radius.button },
+  right: { borderTopRightRadius: theme.radius.button, borderBottomRightRadius: theme.radius.button },
   pressed: { opacity: 0.65 },
-  number: { color: theme.color.accent, fontSize: theme.font.display },
-  neighbor: { color: theme.color.textMuted, fontSize: theme.font.title },
+  number: { color: theme.color.accent, fontFamily: theme.font.semibold, fontSize: theme.font.display },
+  neighbor: { color: theme.color.textMuted, fontFamily: theme.font.medium, fontSize: theme.font.title, opacity: 0.6 },
 });

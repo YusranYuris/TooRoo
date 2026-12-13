@@ -5,6 +5,7 @@ import { COPY } from '../../content/copy';
 import { theme } from '../theme';
 import { AppIcon } from './AppIcon';
 import { Chip } from './Chip';
+import { IconBadge } from './IconBadge';
 import { OnboardingText } from './OnboardingText';
 
 interface SettingsRowProps {
@@ -15,12 +16,14 @@ interface SettingsRowProps {
   /** Fitur roadmap: tampil, tapi tidak bisa diketuk. */
   soon?: boolean;
   onPress?: () => void;
+  /** Garis pemisah di atas baris. */
+  divider?: boolean;
 }
 
-export function SettingsRow({ icon, title, subtitle, toggle, soon = false, onPress }: SettingsRowProps) {
+export function SettingsRow({ icon, title, subtitle, toggle, soon = false, onPress, divider = false }: SettingsRowProps) {
   const content = (
     <>
-      <View style={styles.icon}><AppIcon name={icon} color={soon ? theme.color.textMuted : theme.color.accentSoft} /></View>
+      <IconBadge name={icon} color={soon ? theme.color.textMuted : theme.color.accentSoft} />
       <View style={styles.text}>
         <OnboardingText variant={soon ? 'muted' : 'body'}>{title}</OnboardingText>
         {subtitle && <OnboardingText variant="small">{subtitle}</OnboardingText>}
@@ -44,17 +47,17 @@ export function SettingsRow({ icon, title, subtitle, toggle, soon = false, onPre
   );
 
   if (!onPress) {
-    return <View accessible={soon} accessibilityState={{ disabled: soon }} style={styles.row}>{content}</View>;
+    return <View accessible={soon} accessibilityState={{ disabled: soon }} style={[styles.row, divider && styles.divider]}>{content}</View>;
   }
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
       onPress={() => {
         void Haptics.selectionAsync().catch(() => {});
         onPress();
       }}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, divider && styles.divider, pressed && styles.pressed]}
     >
       {content}
     </Pressable>
@@ -63,10 +66,7 @@ export function SettingsRow({ icon, title, subtitle, toggle, soon = false, onPre
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: theme.space(3), minHeight: theme.tapTarget, paddingVertical: theme.space(2) },
-  icon: {
-    width: theme.space(9), height: theme.space(9), alignItems: 'center', justifyContent: 'center',
-    borderRadius: theme.radius.chip, backgroundColor: theme.color.surfaceAlt,
-  },
+  divider: { borderTopWidth: 1, borderTopColor: theme.color.border, paddingTop: theme.space(3) },
   text: { flex: 1, gap: theme.space(1) },
   pressed: { opacity: 0.76 },
 });

@@ -11,6 +11,7 @@ import { useOnboardingRoute } from '@/hooks/useOnboardingRoute';
 import { AppIcon } from '@/ui/components/AppIcon';
 import { BpsOptions } from '@/ui/components/BpsOptions';
 import { Card } from '@/ui/components/Card';
+import { IconBadge } from '@/ui/components/IconBadge';
 import { OnboardingLink } from '@/ui/components/OnboardingLink';
 import { OnboardingText } from '@/ui/components/OnboardingText';
 import { PrimaryButton } from '@/ui/components/PrimaryButton';
@@ -35,7 +36,7 @@ export default function Assessment() {
         <OnboardingLink label={FOUNDATION_COPY.back} back disabled={highlighting} onPress={assessment.back} />
         {item && <OnboardingLink label={COPY['ob.bps.skip']} disabled={highlighting} onPress={assessment.skip} />}
       </View>
-      <View accessibilityRole="progressbar" accessibilityLabel={COPY['ob.bps.stage']} accessibilityValue={{ text: count }}>
+      <View accessible accessibilityRole="progressbar" accessibilityLabel={COPY['ob.bps.stage']} accessibilityValue={{ text: count }}>
         <View style={styles.header}>
           <SectionLabel>{COPY['ob.bps.stage']}</SectionLabel>
           <OnboardingText variant="accent">{count}</OnboardingText>
@@ -45,7 +46,7 @@ export default function Assessment() {
         </View>
       </View>
       <Card style={styles.context}>
-        <AppIcon name="home" size={theme.space(7)} filled />
+        <IconBadge name="home" square filled />
         <View style={styles.contextCopy}>
           <OnboardingText>{COPY['ob.bps.contextTitle']}</OnboardingText>
           <OnboardingText variant="accent">{COPY['ob.bps.contextSub']}</OnboardingText>
@@ -57,11 +58,17 @@ export default function Assessment() {
       {item ? (
         <Animated.View key={item.id} entering={ENTER} style={styles.content}>
           <View style={styles.question}>
-            <OnboardingText variant="accent">{COPY['ob.bps.label'].replace('{nn}', String(current).padStart(2, '0'))}</OnboardingText>
-            <OnboardingText variant="heading" accessibilityRole="header">{item.text}</OnboardingText>
+            <View style={styles.label}>
+              <View style={styles.dot} />
+              <OnboardingText variant="small">{COPY['ob.bps.label'].replace('{nn}', String(current).padStart(2, '0'))}</OnboardingText>
+            </View>
+            <OnboardingText variant="heading" accessibilityRole="header" style={styles.statement}>{item.text}</OnboardingText>
           </View>
           <BpsOptions selected={assessment.selected} disabled={highlighting} onSelect={assessment.answer} />
-          <OnboardingText variant="small" style={styles.center}>{COPY['ob.bps.auto']}</OnboardingText>
+          <View style={styles.auto}>
+              <AppIcon name="sparkle" size={theme.space(4)} />
+              <OnboardingText variant="small" style={styles.autoText}>{COPY['ob.bps.auto']}</OnboardingText>
+            </View>
         </Animated.View>
       ) : (
         <Animated.View key="result" entering={ENTER} style={styles.content}>
@@ -77,12 +84,16 @@ export default function Assessment() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.space(2) },
+  header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: theme.space(2) },
   track: { height: theme.space(1.5), backgroundColor: theme.color.surfaceAlt, borderRadius: theme.radius.chip, marginTop: theme.space(1) },
   progress: { height: '100%', backgroundColor: theme.color.accent, borderRadius: theme.radius.chip },
   context: { flexDirection: 'row', alignItems: 'center', gap: theme.space(4) },
   contextCopy: { flex: 1 },
   content: { gap: theme.space(5) },
   question: { gap: theme.space(2) },
-  center: { textAlign: 'center' },
+  label: { flexDirection: 'row', alignItems: 'center', gap: theme.space(2) },
+  dot: { width: theme.space(1.5), height: theme.space(1.5), borderRadius: theme.radius.chip, backgroundColor: theme.color.accent },
+  statement: { fontSize: theme.font.headline },
+  auto: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: theme.space(2) },
+  autoText: { flexShrink: 1, textAlign: 'center' },
 });

@@ -16,9 +16,9 @@ type Chart = NonNullable<ReturnType<typeof useWeekSummary>['summary']>['chart'];
 // Garis bantu mengikuti teks sumbu "+60m terlambat" dan "−15m lebih awal".
 const AXIS_LATE = 60;
 const AXIS_EARLY = -15;
-const HEIGHT = theme.space(48);
+const HEIGHT = theme.space(52);
 const PAD_TOP = theme.space(8);
-const PAD_BOTTOM = theme.space(8);
+const PAD_BOTTOM = theme.space(12);
 const PAD_X = theme.space(5);
 
 export function DeviationChart({ subtitle, points, accessibilityLabel }: Chart) {
@@ -64,7 +64,7 @@ export function DeviationChart({ subtitle, points, accessibilityLabel }: Chart) 
             ))}
             <Line x1={PAD_X} x2={width - PAD_X} y1={y(0)} y2={y(0)} stroke={theme.color.textMuted} strokeDasharray="4 4" />
             <SvgText {...label} x={width - theme.space(2)} y={y(AXIS_LATE) - theme.space(1)} textAnchor="end">{COPY['ins.chart.axisLate']}</SvgText>
-            <SvgText {...label} x={width - theme.space(2)} y={y(AXIS_EARLY) + theme.space(4)} textAnchor="end">{COPY['ins.chart.axisEarly']}</SvgText>
+            <SvgText {...label} x={width - theme.space(2)} y={HEIGHT - theme.space(1)} textAnchor="end">{COPY['ins.chart.axisEarly']}</SvgText>
             {segments.filter((segment) => segment.length > 1).map((segment) => (
               <Path
                 key={`area-${segment[0].x}`}
@@ -95,13 +95,13 @@ export function DeviationChart({ subtitle, points, accessibilityLabel }: Chart) 
         )}
         <View style={styles.days}>
           {points.map(({ key, day, current }) => (
-            <OnboardingText key={key} variant={current ? 'accent' : 'small'} numberOfLines={1} style={styles.day}>{day}</OnboardingText>
+            <OnboardingText key={key} variant={current ? 'accent' : 'small'} numberOfLines={1} adjustsFontSizeToFit style={styles.day}>{day}</OnboardingText>
           ))}
         </View>
       </View>
       <View style={styles.note}>
         <AppIcon name="info" color={theme.color.textMuted} />
-        <OnboardingText variant="small" style={styles.flex}>{COPY['ins.chart.note']}</OnboardingText>
+        <OnboardingText variant="small" style={styles.noteText}>{COPY['ins.chart.note']}</OnboardingText>
       </View>
     </Card>
   );
@@ -109,10 +109,11 @@ export function DeviationChart({ subtitle, points, accessibilityLabel }: Chart) 
 
 const styles = StyleSheet.create({
   card: { gap: theme.space(3) },
-  header: { flexDirection: 'row', gap: theme.space(2) },
-  flex: { flex: 1 },
+  header: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(2) },
+  flex: { flexGrow: 1, flexShrink: 1, flexBasis: '55%' },
   plot: { borderRadius: theme.radius.button, backgroundColor: theme.color.bg, paddingBottom: theme.space(2) },
   days: { flexDirection: 'row', paddingHorizontal: theme.space(1) },
   day: { flex: 1, textAlign: 'center' },
-  note: { flexDirection: 'row', gap: theme.space(2) },
+  note: { flexDirection: 'row', gap: theme.space(2), padding: theme.space(3), borderRadius: theme.radius.button, backgroundColor: theme.color.bg },
+  noteText: { flex: 1 },
 });

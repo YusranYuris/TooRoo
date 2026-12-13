@@ -27,7 +27,10 @@ export default function Profile() {
         <>
           <ProfileHeaderCard summary={profile.summary} />
 
-          <SectionLabel>{COPY['prof.section.rhythm']}</SectionLabel>
+          <View style={styles.section}>
+            <SectionLabel style={styles.sectionLabel}>{COPY['prof.section.rhythm']}</SectionLabel>
+            <AppIcon name="tune" color={theme.color.textMuted} />
+          </View>
           <Card>
             <SettingsRow
               icon="bell"
@@ -42,17 +45,21 @@ export default function Profile() {
               </View>
             )}
             <SettingsRow
+              divider
               icon="bulb"
               title={COPY['prof.nudge']}
               subtitle={COPY['prof.nudge.sub']}
               toggle={{ value: profile.nudge, onChange: profile.toggleNudge }}
             />
             {!profile.nudge && <OnboardingText variant="small">{COPY['prof.nudgeOff']}</OnboardingText>}
-            <SettingsRow soon icon="log" title={COPY['prof.calendar']} subtitle={COPY['prof.calendar.sub']} />
-            <SettingsRow soon icon="laptop" title={COPY['prof.devices']} subtitle={COPY['prof.devices.sub']} />
+            <SettingsRow divider soon icon="log" title={COPY['prof.calendar']} subtitle={COPY['prof.calendar.sub']} />
+            <SettingsRow divider soon icon="laptop" title={COPY['prof.devices']} subtitle={COPY['prof.devices.sub']} />
           </Card>
 
-          <SectionLabel>{COPY['prof.section.privacy']}</SectionLabel>
+          <View style={styles.section}>
+            <SectionLabel style={styles.sectionLabel}>{COPY['prof.section.privacy']}</SectionLabel>
+            <AppIcon name="lock" color={theme.color.textMuted} />
+          </View>
           <Card>
             <SettingsRow
               icon="insight"
@@ -60,8 +67,8 @@ export default function Profile() {
               subtitle={COPY['prof.myData.sub']}
               onPress={() => router.push('/profile/data')}
             />
-            <SettingsRow soon icon="download" title={COPY['prof.export']} subtitle={COPY['prof.export.sub']} />
-            <SettingsRow icon="trash" title={COPY['prof.delete']} subtitle={COPY['prof.delete.sub']} onPress={confirmDelete} />
+            <SettingsRow divider soon icon="download" title={COPY['prof.export']} subtitle={COPY['prof.export.sub']} />
+            <SettingsRow divider icon="trash" title={COPY['prof.delete']} subtitle={COPY['prof.delete.sub']} onPress={confirmDelete} />
           </Card>
 
           <Card style={styles.privacy}>
@@ -79,6 +86,8 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
+  section: { flexDirection: 'row', alignItems: 'center', gap: theme.space(2) },
+  sectionLabel: { flex: 1 },
   notice: { gap: theme.space(2) },
   privacy: { flexDirection: 'row', gap: theme.space(3) },
   privacyText: { flex: 1 },

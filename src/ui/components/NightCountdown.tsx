@@ -6,6 +6,7 @@ import { COPY } from '../../content/copy';
 import { theme } from '../theme';
 import { AppIcon } from './AppIcon';
 import { Card } from './Card';
+import { MoonDecor } from './MoonDecor';
 import { OnboardingText } from './OnboardingText';
 import { TipRow } from './TipRow';
 
@@ -26,6 +27,7 @@ export function NightCountdown({ minutesLeft, target, opacity }: NightCountdownP
   return (
     <Animated.View style={dimStyle}>
       <Card style={styles.card}>
+        <MoonDecor />
         <View style={styles.phase}>
           <AppIcon name="clock" size={theme.space(4)} />
           <OnboardingText variant="small">{COPY['home.night.phase']}</OnboardingText>
@@ -49,12 +51,12 @@ export function NightCountdown({ minutesLeft, target, opacity }: NightCountdownP
 }
 
 const styles = StyleSheet.create({
-  card: { gap: theme.space(3), padding: theme.space(5) },
+  card: { gap: theme.space(4), padding: theme.space(6), overflow: 'hidden' },
   phase: {
     flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: theme.space(2),
     backgroundColor: theme.color.surfaceAlt, borderRadius: theme.radius.chip,
     paddingHorizontal: theme.space(3), paddingVertical: theme.space(1),
   },
   accent: { color: theme.color.accentSoft },
-  count: { color: theme.color.accentSoft, fontSize: theme.font.display },
+  count: { color: theme.color.accentSoft, fontFamily: theme.font.semibold, fontSize: theme.font.display },
 });

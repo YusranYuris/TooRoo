@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { theme } from '../theme';
-import { AppIcon } from './AppIcon';
+import { IconBadge } from './IconBadge';
 import { OnboardingText } from './OnboardingText';
 
 interface TipRowProps {
@@ -13,7 +13,7 @@ interface TipRowProps {
 export function TipRow({ icon, title, sub }: TipRowProps) {
   return (
     <View style={styles.row}>
-      <View style={styles.badge}><AppIcon name={icon} /></View>
+      <IconBadge name={icon} />
       <View style={styles.text}>
         <OnboardingText>{title}</OnboardingText>
         <OnboardingText variant="small">{sub}</OnboardingText>
@@ -24,9 +24,5 @@ export function TipRow({ icon, title, sub }: TipRowProps) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: theme.space(3) },
-  badge: {
-    width: theme.space(10), height: theme.space(10), borderRadius: theme.radius.chip,
-    backgroundColor: theme.color.surfaceAlt, alignItems: 'center', justifyContent: 'center',
-  },
   text: { flex: 1 },
 });

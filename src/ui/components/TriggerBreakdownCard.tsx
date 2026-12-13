@@ -5,6 +5,7 @@ import type { useWeekSummary } from '../../hooks/useWeekSummary';
 import { theme } from '../theme';
 import { AppIcon } from './AppIcon';
 import { Card } from './Card';
+import { IconBadge } from './IconBadge';
 import { OnboardingText } from './OnboardingText';
 import { TRIGGER_ICONS } from './TriggerPicker';
 
@@ -13,9 +14,12 @@ type Breakdown = NonNullable<ReturnType<typeof useWeekSummary>['summary']>['trig
 export function TriggerBreakdownCard({ groups, tip }: Breakdown) {
   return (
     <Card style={styles.card}>
-      <View>
-        <OnboardingText variant="heading">{COPY['ins.triggers.title']}</OnboardingText>
-        <OnboardingText variant="small">{COPY['ins.triggers.sub']}</OnboardingText>
+      <View style={styles.row}>
+        <View style={styles.flex}>
+          <OnboardingText variant="heading">{COPY['ins.triggers.title']}</OnboardingText>
+          <OnboardingText variant="small">{COPY['ins.triggers.sub']}</OnboardingText>
+        </View>
+        <IconBadge name="pie" />
       </View>
       {groups.map(({ control, title, total, items }) => (
         <View key={control} style={styles.group}>
