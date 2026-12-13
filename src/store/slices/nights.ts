@@ -51,6 +51,7 @@ export const createNightsSlice: StateCreator<AppStore, [], [], NightsSlice> = (s
 
   const answerMorning = (night: Night) => {
     saveNight(night);
+    get().advanceWeek();
     void rescheduleNotifications().catch(() => {});
     return true;
   };
@@ -83,12 +84,14 @@ export const createNightsSlice: StateCreator<AppStore, [], [], NightsSlice> = (s
       const night = get().nights[nightDate];
       if (!night || !needsTrigger(night)) return false;
       saveNight({ ...night, triggerId, triggerNote: note.trim() || null });
+      get().refreshWeekSummary();
       return true;
     },
     skipTrigger: (nightDate) => {
       const night = get().nights[nightDate];
       if (!night || !needsTrigger(night)) return false;
       saveNight({ ...night, triggerSkipped: true });
+      get().refreshWeekSummary();
       return true;
     },
     editNightTime: (nightDate, actualMin) => {

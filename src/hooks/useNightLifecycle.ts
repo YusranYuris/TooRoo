@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
-import { SUPPORTS_LOCAL_NOTIFICATIONS } from '../notifications/setup';
+import { HOME_RULES } from '../config/rules';
 import { useAppStore } from '../store/useAppStore';
 
 export function useNightLifecycle(enabled: boolean) {
@@ -10,13 +10,15 @@ export function useNightLifecycle(enabled: boolean) {
   const nudgeEnabled = useAppStore((state) => state.settings.nudgeEnabled);
 
   useEffect(() => {
-    if (!enabled || !SUPPORTS_LOCAL_NOTIFICATIONS) return;
+    if (!enabled) return;
 
     try {
       const subscription = AppState.addEventListener('change', (status) => {
         const state = useAppStore.getState();
         if (status === 'background') state.recordAppBackground();
         if (status === 'active') {
+          state.promoteNights();
+          state.advanceWeek();
           state.ensureTonight();
           void state.rescheduleNotifications().catch(() => {});
         }
@@ -36,7 +38,20 @@ export function useNightLifecycle(enabled: boolean) {
   useEffect(() => {
     if (!enabled || (AppState.currentState && AppState.currentState !== 'active')) return;
     const state = useAppStore.getState();
+    state.promoteNights();
+    state.advanceWeek();
     state.ensureTonight();
     void state.rescheduleNotifications().catch(() => {});
   }, [enabled, target, notificationsEnabled, nudgeEnabled]);
+
+  // Batas minggu juga bisa terlewati selagi app terbuka (mis. pukul 12.00 atau jam demo).
+  useEffect(() => {
+    if (!enabled) return;
+    const interval = setInterval(() => {
+      const state = useAppStore.getState();
+      state.promoteNights();
+      state.advanceWeek();
+    }, HOME_RULES.REFRESH_MS);
+    return () => clearInterval(interval);
+  }, [enabled]);
 }

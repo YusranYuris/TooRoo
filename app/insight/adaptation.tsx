@@ -1,25 +1,26 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 
 import { COPY } from '@/content/copy';
-import { FOUNDATION_COPY } from '@/content/foundation';
+import { useAdaptation } from '@/hooks/useAdaptation';
+import { AdaptationContent } from '@/ui/components/AdaptationContent';
 import { BottomSheet } from '@/ui/components/BottomSheet';
-import { SectionLabel } from '@/ui/components/SectionLabel';
 
 export default function Adaptation() {
-  const [visible, setVisible] = useState(true);
+  const adaptation = useAdaptation();
 
   return (
     <BottomSheet
-      visible={visible}
+      visible={adaptation.visible}
       title={COPY['adapt.title']}
-      onClose={() => setVisible(false)}
+      onClose={adaptation.close}
       onDismiss={() => {
-        if (router.canGoBack()) router.back();
+        // Sudah dijawab → minggu baru dimulai, kembali ke Beranda.
+        if (adaptation.answered) router.dismissTo('/(tabs)');
+        else if (router.canGoBack()) router.back();
         else router.replace('/(tabs)/insight');
       }}
     >
-      <SectionLabel>{FOUNDATION_COPY.placeholder}</SectionLabel>
+      <AdaptationContent {...adaptation} />
     </BottomSheet>
   );
 }

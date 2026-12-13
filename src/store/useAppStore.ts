@@ -8,7 +8,7 @@ import { createDemoSlice, type DemoSlice } from './slices/demo';
 import { createNightsSlice, type NightsSlice } from './slices/nights';
 import { createOnboardingSlice, type OnboardingSlice } from './slices/onboarding';
 import { createSettingsSlice, type SettingsSlice } from './slices/settings';
-import { createWeeklySlice } from './slices/weekly';
+import { createWeeklySlice, type WeeklySlice } from './slices/weekly';
 
 const storage: StateStorage = {
   async getItem(key) {
@@ -34,14 +34,14 @@ const storage: StateStorage = {
   },
 };
 
-export type AppStore = AppState & OnboardingSlice & NightsSlice & SettingsSlice & DemoSlice;
+export type AppStore = AppState & OnboardingSlice & NightsSlice & WeeklySlice & SettingsSlice & DemoSlice;
 
 export const useAppStore = create<AppStore>()(
   persist(
     (set, get, store) => ({
       ...createOnboardingSlice(set, get, store),
       ...createNightsSlice(set, get, store),
-      ...createWeeklySlice(),
+      ...createWeeklySlice(set, get, store),
       ...createSettingsSlice(set, get, store),
       ...createDemoSlice(set, get, store),
     }),

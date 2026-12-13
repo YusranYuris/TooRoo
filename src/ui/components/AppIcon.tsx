@@ -27,6 +27,9 @@ const PATHS = {
   pencil: 'M4 20l1-4L16 5l3 3L8 19z',
   sunrise: 'M7 17a5 5 0 0 1 10 0 M3 17h18 M5 21h14 M12 4v4 M5 9l2 2 M19 9l-2 2',
   profile: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z',
+  share: 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M8.6 10.5l6.8-4 M8.6 13.5l6.8 4',
+  bulb: 'M9 18h6 M10 22h4 M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z',
+  trend: 'M3 7l6 6 4-4 8 8 M15 17h6v-6',
 } as const;
 
 interface AppIconProps {
