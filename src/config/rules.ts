@@ -56,3 +56,8 @@ export const ONBOARDING_RULES = {
   BPS_MID_FROM: 2.5,
   BPS_HIGH_FROM: 3.5,
 } as const;
+
+export const ADAPTATION_RULES = {
+  FAR_DISTANCE_ABOVE_MIN: 60,      // jarak > 60 menit ke target akhir → ADVANCE_STEP.over60 (docs/02 §7.4)
+  MID_DISTANCE_FROM_MIN: 30,       // jarak 30–60 → from30to60; di bawahnya → under30
+} as const;
