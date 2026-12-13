@@ -5,7 +5,7 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 import { setClockOffset } from '../domain/clock';
 import type { AppState } from '../domain/types';
 import { createDemoSlice } from './slices/demo';
-import { createNightsSlice } from './slices/nights';
+import { createNightsSlice, type NightsSlice } from './slices/nights';
 import { createOnboardingSlice, type OnboardingSlice } from './slices/onboarding';
 import { createSettingsSlice } from './slices/settings';
 import { createWeeklySlice } from './slices/weekly';
@@ -34,13 +34,13 @@ const storage: StateStorage = {
   },
 };
 
-export type AppStore = AppState & OnboardingSlice;
+export type AppStore = AppState & OnboardingSlice & NightsSlice;
 
 export const useAppStore = create<AppStore>()(
   persist(
     (set, get, store) => ({
       ...createOnboardingSlice(set, get, store),
-      ...createNightsSlice(),
+      ...createNightsSlice(set, get, store),
       ...createWeeklySlice(),
       ...createSettingsSlice(),
       ...createDemoSlice(),

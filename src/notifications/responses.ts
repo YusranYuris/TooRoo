@@ -1,7 +1,10 @@
 import * as Notifications from 'expo-notifications';
-import { Alert } from 'react-native';
+import { router } from 'expo-router';
 
-import { NOTIFICATION_TEST_COPY } from '../content/notificationTest';
+import { now } from '../domain/clock';
+import { resolveNight } from '../domain/nights';
+import { toNight } from '../domain/time';
+import { useAppStore } from '../store/useAppStore';
 import { TEST_NOTIFICATION_KIND } from './scheduler';
 import { SUPPORTS_LOCAL_NOTIFICATIONS } from './setup';
 
@@ -9,20 +12,23 @@ function responseKey(response: Notifications.NotificationResponse): string {
   return JSON.stringify([response.notification.request.identifier, response.actionIdentifier]);
 }
 
-export function listenForTestNotificationResponses(): (() => void) | undefined {
+export function listenForNotificationResponses(): (() => void) | undefined {
   if (!SUPPORTS_LOCAL_NOTIFICATIONS) return;
 
   let active = true;
   const handled = new Set<string>();
   const handleResponse = (response: Notifications.NotificationResponse | null) => {
-    if (!active || response?.notification.request.content.data?.kind !== TEST_NOTIFICATION_KIND) return;
+    if (!active || !response) return;
+    const data = response.notification.request.content.data;
+    const kind = data?.kind;
+    if (kind !== 'reminder' && kind !== 'nudge' && kind !== 'morning' && kind !== TEST_NOTIFICATION_KIND) return;
 
     // Expo can provide the same response through the listener and cold-start lookup.
     const key = responseKey(response);
     if (handled.has(key)) return;
 
     try {
-      Alert.alert(NOTIFICATION_TEST_COPY.responseTitle, response.actionIdentifier);
+      openFromResponse(response.actionIdentifier, kind, data?.nightDate);
       handled.add(key);
 
       const last = Notifications.getLastNotificationResponse();
@@ -47,4 +53,23 @@ export function listenForTestNotificationResponses(): (() => void) | undefined {
   } catch {
     return undefined;
   }
+}
+
+function openFromResponse(action: string, kind: string, nightDate: unknown) {
+  const state = useAppStore.getState();
+  const source = kind === 'reminder' || kind === 'nudge' ? kind : null;
+  const date = typeof nightDate === 'string' && toNight(now())?.nightDate === nightDate ? nightDate : null;
+  const night = date && source ? resolveNight(state, date) : null;
+  const canAct = !!night && night.status === 'pending' && !night.readyAt;
+  let refreshing = false;
+  if (date && source && canAct && action === 'READY') refreshing = state.recordReady(date, source);
+
+  router.navigate({
+    pathname: '/(tabs)',
+    params: {
+      deferNight: date && source && canAct && action === 'LATER' ? date : '',
+      deferSource: source ?? '',
+    },
+  });
+  if (!refreshing) void state.rescheduleNotifications().catch(() => {});
 }

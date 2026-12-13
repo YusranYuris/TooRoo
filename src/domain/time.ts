@@ -51,6 +51,12 @@ export function formatLocalDate(date: Date): NightDate {
   return `${year}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
 }
 
+export function shiftNightDate(nightDate: NightDate, days: number): NightDate {
+  const date = fromNight(nightDate, 0);
+  date.setDate(date.getDate() + days);
+  return formatLocalDate(date);
+}
+
 export function finalTarget(wake: MinOfDay, ideal: number = RULES.IDEAL_SLEEP_MIN): NightMin {
   return wake + MIDNIGHT_NIGHT_MIN - ideal;
 }

@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 
 import { FOUNDATION_COPY } from '@/content/foundation';
+import { useNightLifecycle } from '@/hooks/useNightLifecycle';
 import { useNotificationSetup } from '@/hooks/useNotificationSetup';
 import { useStoreHydration } from '@/hooks/useStoreHydration';
 import { useAppStore } from '@/store/useAppStore';
@@ -26,10 +27,11 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 }
 
 export default function RootLayout() {
-  useNotificationSetup();
   const [fontsLoaded, fontError] = useFonts({ [theme.font.family]: Outfit_400Regular });
   const hydrated = useStoreHydration();
   const hasProfile = useAppStore((state) => state.profile !== null);
+  useNotificationSetup(hydrated && hasProfile);
+  useNightLifecycle(hydrated && hasProfile);
 
   return (
     <GestureHandlerRootView style={styles.root}>

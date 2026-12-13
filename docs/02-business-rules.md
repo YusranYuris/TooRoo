@@ -293,3 +293,5 @@ Baseline 01:00 (`420`), bangun 07:00 → final `300` (23:00), retreatCap `420`.
 - 2026-12-13 — `toNight()` mengembalikan `null` di luar jendela malam — pemanggil bisa melewati waktu yang tidak valid.
 - 2026-12-13 — Notifikasi mulai nonaktif dan preferensi nudge mulai aktif — nudge baru bisa dikirim setelah notifikasi diaktifkan.
 - 2026-12-13 — Jika asesmen dilewati, jawaban parsial tetap tersedia saat kembali selama onboarding dan dibuang ketika target disimpan — profil hanya menyimpan jawaban asesmen yang diselesaikan.
+- 2026-12-13 — Nudge yang dibatalkan sebelum waktu kirim tidak menghabiskan kuota atau masuk riwayat pesan yang dipakai. Jika semua pesan sudah dipakai dalam jendela pengecualian, nudge tidak dijadwalkan.
+- 2026-12-13 — Jika aksi dari notifikasi sudah di luar jendela malam yang dituju, TooRoo hanya membuka Beranda. Perpindahan aplikasi ke latar dicatat untuk malam berstatus `pending`.

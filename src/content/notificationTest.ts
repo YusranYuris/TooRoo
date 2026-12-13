@@ -11,5 +11,4 @@ export const NOTIFICATION_TEST_COPY = {
   setupFailed: 'Expo Go belum bisa menyiapkan notifikasi. Coba muat ulang TooRoo.',
   permissionFailed: 'Expo Go belum bisa memeriksa izin notifikasi. Cek izin di pengaturan HP, lalu coba lagi.',
   failed: 'Notifikasi belum bisa dijadwalkan. Coba lagi, ya.',
-  responseTitle: 'Respons notifikasi',
 } as const;

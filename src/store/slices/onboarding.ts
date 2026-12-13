@@ -5,7 +5,6 @@ import { BPS_ITEMS } from '../../content/bps';
 import { now } from '../../domain/clock';
 import { createFirstWeek, firstTarget, scoreBps, validateBaseline, type TargetVariant } from '../../domain/onboarding';
 import type { AppState, Profile } from '../../domain/types';
-import { rescheduleAll } from '../../notifications/scheduler';
 import type { AppStore } from '../useAppStore';
 
 export type OnboardingStep = 'welcome' | 'assessment' | 'baseline' | 'target';
@@ -80,12 +79,6 @@ export const createOnboardingSlice: StateCreator<AppStore, [], [], OnboardingSli
       weeks: [createFirstWeek(date, targetMin)],
       onboarding: createOnboardingDraft(),
     });
-    const completed = get();
-    if (completed.settings.notificationsEnabled) {
-      void rescheduleAll(completed).then((nights) => {
-        if (get().profile === completed.profile) set({ nights });
-      }).catch(() => {});
-    }
     return true;
   },
 });
