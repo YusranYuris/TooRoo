@@ -2,6 +2,7 @@ import type { StateCreator } from 'zustand';
 
 import { RULES } from '../../config/rules';
 import { now } from '../../domain/clock';
+import { correctNightTime, editableNight } from '../../domain/log';
 import { confirmNight, isMorningLogTime, lastNightDate, needsTrigger, promoteProvisional, resolveNight } from '../../domain/nights';
 import { formatLocalDate, fromNight, toNight } from '../../domain/time';
 import type { TriggerId } from '../../content/triggers';
@@ -22,6 +23,8 @@ export interface NightsSlice extends Pick<AppState, 'nights'> {
   skipLastNight: (nightDate: NightDate) => boolean;
   saveTrigger: (nightDate: NightDate, triggerId: TriggerId, note: string) => boolean;
   skipTrigger: (nightDate: NightDate) => boolean;
+  editNightTime: (nightDate: NightDate, actualMin: NightMin) => boolean;
+  editNightTrigger: (nightDate: NightDate, triggerId: TriggerId, note: string) => boolean;
 }
 
 export const createNightsSlice: StateCreator<AppStore, [], [], NightsSlice> = (set, get) => {
@@ -86,6 +89,18 @@ export const createNightsSlice: StateCreator<AppStore, [], [], NightsSlice> = (s
       const night = get().nights[nightDate];
       if (!night || !needsTrigger(night)) return false;
       saveNight({ ...night, triggerSkipped: true });
+      return true;
+    },
+    editNightTime: (nightDate, actualMin) => {
+      const night = editableNight(get(), nightDate, now());
+      if (!night) return false;
+      saveNight(correctNightTime(night, actualMin));
+      return true;
+    },
+    editNightTrigger: (nightDate, triggerId, note) => {
+      const night = editableNight(get(), nightDate, now());
+      if (!night || night.status !== 'confirmed' || night.hit !== false) return false;
+      saveNight({ ...night, triggerId, triggerNote: note.trim() || null, triggerSkipped: false });
       return true;
     },
     recordAppBackground: () => {

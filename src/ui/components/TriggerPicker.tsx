@@ -10,23 +10,25 @@ import { OnboardingText } from './OnboardingText';
 import { PrimaryButton } from './PrimaryButton';
 import { TriggerOption } from './TriggerOption';
 
-const ICONS = { scroll: 'phone', tugas: 'laptop', nonton: 'play', ngobrol: 'chat', main: 'game', lainnya: 'note' } as const;
+export const TRIGGER_ICONS = { scroll: 'phone', tugas: 'laptop', nonton: 'play', ngobrol: 'chat', main: 'game', lainnya: 'note' } as const;
 
 interface TriggerPickerProps {
   onSave: (triggerId: TriggerId, note: string) => void;
-  onSkip: () => void;
+  onSkip?: () => void;
+  initialId?: TriggerId | null;
+  initialNote?: string;
 }
 
-export function TriggerPicker({ onSave, onSkip }: TriggerPickerProps) {
-  const [selected, setSelected] = useState<TriggerId | null>(null);
-  const [note, setNote] = useState('');
+export function TriggerPicker({ onSave, onSkip, initialId = null, initialNote = '' }: TriggerPickerProps) {
+  const [selected, setSelected] = useState<TriggerId | null>(initialId);
+  const [note, setNote] = useState(initialNote);
 
   return (
     <>
       <OnboardingText variant="muted" style={styles.center}>{COPY['trigger.sub']}</OnboardingText>
       <View style={styles.grid}>
         {TRIGGERS.map(({ id, label }) => (
-          <TriggerOption key={id} label={label} icon={ICONS[id]} selected={selected === id} onPress={() => setSelected(id)} />
+          <TriggerOption key={id} label={label} icon={TRIGGER_ICONS[id]} selected={selected === id} onPress={() => setSelected(id)} />
         ))}
       </View>
       <View style={styles.field}>
@@ -48,7 +50,7 @@ export function TriggerPicker({ onSave, onSkip }: TriggerPickerProps) {
         disabled={selected === null}
         onPress={() => { if (selected) onSave(selected, note); }}
       />
-      <OnboardingLink label={COPY['trigger.skip']} onPress={onSkip} />
+      {onSkip && <OnboardingLink label={COPY['trigger.skip']} onPress={onSkip} />}
     </>
   );
 }
