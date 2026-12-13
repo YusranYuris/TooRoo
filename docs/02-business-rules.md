@@ -289,3 +289,6 @@ Baseline 01:00 (`420`), bangun 07:00 → final `300` (23:00), retreatCap `420`.
 ## 9. Asumsi tambahan
 
 (Isi di sini jika menemukan kasus yang belum diatur. Format: tanggal — aturan — alasan.)
+
+- 2026-12-13 — `toNight()` mengembalikan `null` di luar jendela malam — pemanggil bisa melewati waktu yang tidak valid.
+- 2026-12-13 — Notifikasi mulai nonaktif dan preferensi nudge mulai aktif — nudge baru bisa dikirim setelah notifikasi diaktifkan.

@@ -17,113 +17,6 @@ Panduan ini untuk **1 builder**. Anggota lain mengerjakan laporan, PPT, dan post
 4. **Ekstensi Codex**: VS Code → Extensions → cari "Codex" (penerbit **OpenAI**) → Install → buka panel Codex → **Sign in with ChatGPT**. Pastikan bisa mengirim satu pesan percobaan.
 5. (Opsional) Akun **GitHub** untuk backup kode.
 
-Ikuti definisi selesai di AGENTS.md §5.
-```
-Commit.
-
-### Prompt 8 — Logika mingguan (paling penting)
-```
-Baca AGENTS.md, docs/02-business-rules.md §7 dengan teliti, dan docs/adr/ADR-007.
-Implementasikan sebagai fungsi murni:
-- src/domain/weekly.ts: weekReadiness (termasuk perpanjangan dan minggu jeda), computeBand, hardShare, findTriggers (temuan 1 & 2, tanpa "lainnya", seri = paling baru)
-- src/domain/adaptation.ts: proposeNextTarget persis pseudocode §7.4, applyDecision sesuai §7.5 (termasuk expired dan reset consecutiveLowWeeks)
-- src/domain/progress.ts: progressReflection sesuai §7.6
-Unit test untuk SEMUA baris tabel §8 terkait pita dan adaptasi, plus perpanjangan minggu, minggu jeda, dan diagnostik dua minggu berturut-turut.
-Belum membuat UI. Tampilkan ringkasan hasil test.
-```
-Commit.
-
-### Prompt 9 — Insight, Refleksi, Adaptasi
-```
-Baca AGENTS.md. Kerjakan:
-- Tab Insight (docs/03 bagian I, visual docs/figma/4.11): kartu capaian + segmen pita 3 kolom, grafik garis selisih dengan react-native-svg, pemicu per kelompok dengan bar, tip, kartu Kemajuan Bertahap, tombol "Lanjut ke Refleksi" dan "Bagikan Progres Mingguan" (Share).
-- Layar Refleksi (bagian R, visual 4.12).
-- Bottom sheet Adaptasi termasuk varian hold dan diagnostik, plus accordion "Bagaimana TooRoo Menyesuaikan Target?" (bagian A, visual 4.13).
-- Slice weekly di store: tutup minggu, simpan temuan/niat/keputusan, mulai minggu baru dengan target yang berlaku, lalu rescheduleAll().
-Pakai fungsi dari src/domain/; kalkulasi tidak boleh diulang di komponen (pakai hook src/hooks/useWeekSummary.ts).
-Ikuti definisi selesai di AGENTS.md §5.
-```
-Commit.
-
-### Prompt 10 — Integrasi
-```
-Baca AGENTS.md. Tugas integrasi:
-1. Implementasikan tick() sesuai docs/06 "Aliran data" (promoteProvisional, tutup minggu bila siap, buat Night malam ini, rescheduleAll) dan panggil saat app start dan saat AppState menjadi active.
-2. Pastikan banner "Ringkasan minggumu sudah siap" di Beranda membuka Insight, dan ketukan notifikasi membuka Beranda dengan kartu/sheet yang tepat.
-3. Telusuri alur lengkap onboarding → malam → pagi → mingguan → minggu baru, perbaiki bagian yang belum tersambung, dan laporkan apa saja yang diperbaiki.
-Ikuti definisi selesai di AGENTS.md §5.
-```
-Commit.
-
-### Prompt 11 — Profil + Mode Demo lengkap (checkpoint HP)
-```
-Baca AGENTS.md. Kerjakan:
-- Tab Profil, halaman Data saya, dan Hapus Semua Data sesuai docs/03 bagian P (visual docs/figma/4.14, termasuk baris "Segera hadir" yang nonaktif).
-- Mode Demo lengkap sesuai docs/03 bagian D dan ADR-005. src/demo/seed.ts memasukkan data MENTAH lalu diproses fungsi domain yang sama. Tambahkan test: Lancar → usulan maju; Sedang → tetap; Berat (kebiasaan) → mundur; Berat (tugas) → tetap karena pemicu sulit; Progress → kartu Kemajuan Bertahap + usulan maju.
-Ikuti definisi selesai di AGENTS.md §5.
-```
-**Checkpoint:** anggota 2 & 3 menjalankan semua skenario demo di HP masing-masing sambil membaca `docs/08-demo-script.md`. Commit.
-
-### Prompt 12 — Polish visual & rasa
-```
-Baca AGENTS.md (terutama §4.9). Bandingkan setiap layar dengan screenshot di docs/figma/ dan rapikan agar semirip mungkin (spasi, ukuran font, radius, warna, ikon), kecuali poin di docs/figma/README.md "Perbedaan Figma vs spesifikasi".
-Periksa juga: state tekan + haptic di semua tombol, animasi sheet halus, layar kosong punya penjelasan, accessibilityLabel lengkap, teks tidak terpotong saat ukuran font sistem diperbesar. Jangan mengubah logika. Laporkan perbedaan yang tersisa.
-```
-**Setelah ini:** ambil screenshot semua layar untuk PPT/poster dan kirim ke anggota 2 & 3. Commit.
-
-### Prompt 13 — Review akhir
-```
-Baca AGENTS.md dan docs/07-build-plan.md "Checklist penerimaan". Periksa kode untuk setiap item dan beri status OK / BELUM / CEK MANUAL DI HP beserta alasannya. Jalankan npx tsc --noEmit, npx jest, dan npx expo-doctor. Jangan mengubah kode dulu.
-```
-Perbaiki setiap item BELUM satu per satu (chat baru per item):
-```
-Perbaiki item checklist: "<item>". Ikuti docs/02 dan docs/03. Jangan ubah perilaku lain. Tambah test kalau menyangkut logika.
-```
-**Checkpoint terakhir:** latihan demo 2 kali bersama tim, lalu rekam video cadangan.
-
----
-
-## Template prompt saat ada masalah
-
-**Error di HP / terminal**
-```
-Error ini muncul saat <aksi>:
-<tempel error lengkap / lampirkan screenshot>
-Perbaiki penyebabnya. Jangan ubah perilaku lain.
-```
-
-**Tampilan tidak sesuai Figma**
-```
-Layar <nama> tidak sesuai docs/figma/<file>.png: <jelaskan bedanya, lampirkan screenshot HP>. Rapikan visualnya saja.
-```
-
-**Perilaku tidak sesuai aturan**
-```
-Di layar <nama>, saat <kondisi>, yang terjadi <X>, padahal menurut docs/02 §<nomor> harusnya <Y>. Perbaiki dan tambahkan test untuk kasus ini.
-```
-
-**Codex mengubah terlalu banyak / mengarang fitur:** hentikan, jalankan `git restore .`, buka chat baru, dan beri prompt yang lebih sempit.
-
----
-
-## Ringkasan
-
-| # | Prompt | Checkpoint HP |
-|---|---|---|
-| 1 | Fondasi | |
-| 2 | Tes notifikasi | ✔ iPhone + Android |
-| 3 | Onboarding | |
-| 4 | Logika malam + scheduler | |
-| 5 | Beranda malam + Jeda Sadar | ✔ alur malam |
-| 6 | Pagi: log + pemicu | |
-| 7 | Tab Log | |
-| 8 | Logika mingguan | |
-| 9 | Insight, Refleksi, Adaptasi | |
-| 10 | Integrasi | |
-| 11 | Profil + Mode Demo | ✔ semua skenario demo |
-| 12 | Polish visual | screenshot untuk PPT/poster |
-| 13 | Review + perbaikan | ✔ latihan demo + video cadangan |
-
 ### HP
 6. **Expo Go** dari App Store / Play Store, di HP builder **dan** HP penguji (minimal 1 iPhone + 1 Android).
 
@@ -282,3 +175,109 @@ Commit.
 ### Prompt 7 — Tab Log
 ```
 Baca AGENTS.md. Kerjakan tab Log dan detail malam (app/(tabs)/log.tsx, app/log/[nightDate].tsx) sesuai docs/03 bagian L, visual docs/figma/4.10, label docs/05 §7. Pakai FlatList dengan keyExtractor nightDate. Kartu ringkasan dengan 7 segmen. Edit hanya untuk minggu berjalan. "Konfirmasi Log" pada malam pending membuka alur log pagi.
+Ikuti definisi selesai di AGENTS.md §5.
+```
+Commit.
+
+### Prompt 8 — Logika mingguan (paling penting)
+```
+Baca AGENTS.md, docs/02-business-rules.md §7 dengan teliti, dan docs/adr/ADR-007.
+Implementasikan sebagai fungsi murni:
+- src/domain/weekly.ts: weekReadiness (termasuk perpanjangan dan minggu jeda), computeBand, hardShare, findTriggers (temuan 1 & 2, tanpa "lainnya", seri = paling baru)
+- src/domain/adaptation.ts: proposeNextTarget persis pseudocode §7.4, applyDecision sesuai §7.5 (termasuk expired dan reset consecutiveLowWeeks)
+- src/domain/progress.ts: progressReflection sesuai §7.6
+Unit test untuk SEMUA baris tabel §8 terkait pita dan adaptasi, plus perpanjangan minggu, minggu jeda, dan diagnostik dua minggu berturut-turut.
+Belum membuat UI. Tampilkan ringkasan hasil test.
+```
+Commit.
+
+### Prompt 9 — Insight, Refleksi, Adaptasi
+```
+Baca AGENTS.md. Kerjakan:
+- Tab Insight (docs/03 bagian I, visual docs/figma/4.11): kartu capaian + segmen pita 3 kolom, grafik garis selisih dengan react-native-svg, pemicu per kelompok dengan bar, tip, kartu Kemajuan Bertahap, tombol "Lanjut ke Refleksi" dan "Bagikan Progres Mingguan" (Share).
+- Layar Refleksi (bagian R, visual 4.12).
+- Bottom sheet Adaptasi termasuk varian hold dan diagnostik, plus accordion "Bagaimana TooRoo Menyesuaikan Target?" (bagian A, visual 4.13).
+- Slice weekly di store: tutup minggu, simpan temuan/niat/keputusan, mulai minggu baru dengan target yang berlaku, lalu rescheduleAll().
+Pakai fungsi dari src/domain/; kalkulasi tidak boleh diulang di komponen (pakai hook src/hooks/useWeekSummary.ts).
+Ikuti definisi selesai di AGENTS.md §5.
+```
+Commit.
+
+### Prompt 10 — Integrasi
+```
+Baca AGENTS.md. Tugas integrasi:
+1. Implementasikan tick() sesuai docs/06 "Aliran data" (promoteProvisional, tutup minggu bila siap, buat Night malam ini, rescheduleAll) dan panggil saat app start dan saat AppState menjadi active.
+2. Pastikan banner "Ringkasan minggumu sudah siap" di Beranda membuka Insight, dan ketukan notifikasi membuka Beranda dengan kartu/sheet yang tepat.
+3. Telusuri alur lengkap onboarding → malam → pagi → mingguan → minggu baru, perbaiki bagian yang belum tersambung, dan laporkan apa saja yang diperbaiki.
+Ikuti definisi selesai di AGENTS.md §5.
+```
+Commit.
+
+### Prompt 11 — Profil + Mode Demo lengkap (checkpoint HP)
+```
+Baca AGENTS.md. Kerjakan:
+- Tab Profil, halaman Data saya, dan Hapus Semua Data sesuai docs/03 bagian P (visual docs/figma/4.14, termasuk baris "Segera hadir" yang nonaktif).
+- Mode Demo lengkap sesuai docs/03 bagian D dan ADR-005. src/demo/seed.ts memasukkan data MENTAH lalu diproses fungsi domain yang sama. Tambahkan test: Lancar → usulan maju; Sedang → tetap; Berat (kebiasaan) → mundur; Berat (tugas) → tetap karena pemicu sulit; Progress → kartu Kemajuan Bertahap + usulan maju.
+Ikuti definisi selesai di AGENTS.md §5.
+```
+**Checkpoint:** anggota 2 & 3 menjalankan semua skenario demo di HP masing-masing sambil membaca `docs/08-demo-script.md`. Commit.
+
+### Prompt 12 — Polish visual & rasa
+```
+Baca AGENTS.md (terutama §4.9). Bandingkan setiap layar dengan screenshot di docs/figma/ dan rapikan agar semirip mungkin (spasi, ukuran font, radius, warna, ikon), kecuali poin di docs/figma/README.md "Perbedaan Figma vs spesifikasi".
+Periksa juga: state tekan + haptic di semua tombol, animasi sheet halus, layar kosong punya penjelasan, accessibilityLabel lengkap, teks tidak terpotong saat ukuran font sistem diperbesar. Jangan mengubah logika. Laporkan perbedaan yang tersisa.
+```
+**Setelah ini:** ambil screenshot semua layar untuk PPT/poster dan kirim ke anggota 2 & 3. Commit.
+
+### Prompt 13 — Review akhir
+```
+Baca AGENTS.md dan docs/07-build-plan.md "Checklist penerimaan". Periksa kode untuk setiap item dan beri status OK / BELUM / CEK MANUAL DI HP beserta alasannya. Jalankan npx tsc --noEmit, npx jest, dan npx expo-doctor. Jangan mengubah kode dulu.
+```
+Perbaiki setiap item BELUM satu per satu (chat baru per item):
+```
+Perbaiki item checklist: "<item>". Ikuti docs/02 dan docs/03. Jangan ubah perilaku lain. Tambah test kalau menyangkut logika.
+```
+**Checkpoint terakhir:** latihan demo 2 kali bersama tim, lalu rekam video cadangan.
+
+---
+
+## Template prompt saat ada masalah
+
+**Error di HP / terminal**
+```
+Error ini muncul saat <aksi>:
+<tempel error lengkap / lampirkan screenshot>
+Perbaiki penyebabnya. Jangan ubah perilaku lain.
+```
+
+**Tampilan tidak sesuai Figma**
+```
+Layar <nama> tidak sesuai docs/figma/<file>.png: <jelaskan bedanya, lampirkan screenshot HP>. Rapikan visualnya saja.
+```
+
+**Perilaku tidak sesuai aturan**
+```
+Di layar <nama>, saat <kondisi>, yang terjadi <X>, padahal menurut docs/02 §<nomor> harusnya <Y>. Perbaiki dan tambahkan test untuk kasus ini.
+```
+
+**Codex mengubah terlalu banyak / mengarang fitur:** hentikan, jalankan `git restore .`, buka chat baru, dan beri prompt yang lebih sempit.
+
+---
+
+## Ringkasan
+
+| # | Prompt | Checkpoint HP |
+|---|---|---|
+| 1 | Fondasi | |
+| 2 | Tes notifikasi | ✔ iPhone + Android |
+| 3 | Onboarding | |
+| 4 | Logika malam + scheduler | |
+| 5 | Beranda malam + Jeda Sadar | ✔ alur malam |
+| 6 | Pagi: log + pemicu | |
+| 7 | Tab Log | |
+| 8 | Logika mingguan | |
+| 9 | Insight, Refleksi, Adaptasi | |
+| 10 | Integrasi | |
+| 11 | Profil + Mode Demo | ✔ semua skenario demo |
+| 12 | Polish visual | screenshot untuk PPT/poster |
+| 13 | Review + perbaikan | ✔ latihan demo + video cadangan |

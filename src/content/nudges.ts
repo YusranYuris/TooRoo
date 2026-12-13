@@ -1,0 +1,15 @@
+export const NUDGES = [
+  { id: "n00", text: "Apa yang masih ingin kamu selesaikan malam ini? Tubuhmu siap diajak istirahat kapan pun kamu mau." },
+  { id: "n01", text: "Yang lagi kamu lakukan sekarang, masih kamu pilih atau udah jalan sendiri?" },
+  { id: "n02", text: "Kalau berhenti sekarang, kira-kira besok pagi kamu bakal berterima kasih nggak?" },
+  { id: "n03", text: "Apa yang sebenarnya lagi kamu cari dari layar malam ini?" },
+  { id: "n04", text: "Sudah dapat yang kamu mau dari waktu santai ini?" },
+  { id: "n05", text: "Satu hal kecil apa yang bisa bikin kamu siap tidur sekarang?" },
+  { id: "n06", text: "Kalau malam ini ditutup di sini, apa yang nggak akan hilang?" },
+  { id: "n07", text: "Badanmu lagi bilang apa sekarang?" },
+  { id: "n08", text: "Mau pakai sisa malam ini untuk lanjut, atau untuk istirahat?" },
+  { id: "n09", text: "Konten berikutnya masih bisa ditonton besok. Mau disimpan dulu?" },
+  { id: "n10", text: "Jam berapa kamu mau bangun besok, dan masih cukup nggak waktunya?" },
+  { id: "n11", text: "Kalau temanmu ada di posisimu sekarang, kamu bakal kasih saran apa?" },
+  { id: "n12", text: "Hari ini sudah cukup panjang. Mau dikasih penutup yang tenang?" },
+] as const;

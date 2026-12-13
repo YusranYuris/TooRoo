@@ -1,0 +1,26 @@
+export const RULES = {
+  IDEAL_SLEEP_MIN: 480,            // 8 jam [Sumber] NSF 2015, dikonfirmasi ulang 2026: dewasa muda 7–9 jam; diambil titik tengah
+  WIND_DOWN_LEAD_MIN: 30,          // reminder 30 menit sebelum target [Laporan KF-06]
+  SNOOZE_OPTIONS_MIN: [15, 30],    // pilihan "Nanti dulu" [Keputusan]
+  MAX_NUDGES_PER_NIGHT: 2,         // [Laporan KF-09]
+  NUDGE_NO_REPEAT_NIGHTS: 2,       // pesan nudge tidak sama dengan 2 malam terakhir [Laporan UC-06]
+  HIT_TOLERANCE_MIN: 10,           // tidur <= target + 10 menit dihitung tercapai [Keputusan]
+  FIRST_TARGET_ADVANCE_MIN: 15,    // target minggu 1 = baseline maju 15 menit [Keputusan]
+  FIRST_TARGET_FASTER_MIN: 30,     // tombol "Bisa lebih cepat" = baseline maju 30 menit [Keputusan]
+  LARGE_GAP_NOTE_MIN: 120,         // jika baseline - target akhir > 120 menit, tampilkan catatan "butuh waktu" [Keputusan, dari UC-03 6b]
+  RETREAT_MIN: 15,                 // mundur 15 menit pada pita bawah [Laporan UC-13]
+  // langkah maju berdasarkan jarak ke target akhir [Laporan UC-13]
+  ADVANCE_STEP: { over60: 30, from30to60: 15, under30: 10 },
+  BAND_LOW_BELOW: 0.4,             // rasio < 0.4 = pita bawah [Keputusan, setara 0–2 dari 7]
+  BAND_HIGH_ABOVE: 0.7,            // rasio > 0.7 = pita atas [Keputusan, setara 5–7 dari 7]
+  MIN_VALID_NIGHTS: 4,             // minimal malam valid agar minggu bisa ditutup [Keputusan, dari UC-10 1d]
+  HARD_TRIGGER_SHARE: 0.5,         // > 50% pemicu "sulit dikendalikan" → target ditahan [Keputusan, dari UC-13 1b]
+  LOW_WEEKS_FOR_DIAGNOSTIC: 2,     // 2 minggu berturut-turut di pita bawah → pertanyaan diagnostik [Laporan KF-19]
+  MORNING_LOG_OFFSET_MIN: 15,      // notifikasi log pagi = jam bangun + 15 menit [Keputusan]
+  NIGHT_START_HOUR: 18,            // "satu malam" dimulai 18:00 ... [Keputusan]
+  NIGHT_END_HOUR: 12,              // ... dan berakhir 12:00 hari berikutnya [Keputusan, selaras UC-07 3f "lewat tengah hari"]
+  SLEEP_WINDOW_MIN: 240,           // validasi baseline: jarak tidur→bangun minimal 4 jam [Keputusan]
+  SLEEP_WINDOW_MAX: 720,           // ... maksimal 12 jam [Keputusan]
+  WEEK_LENGTH_NIGHTS: 7,           // [Laporan]
+  MAX_WEEK_EXTENSION_NIGHTS: 7,    // perpanjangan maksimal bila malam valid < 4 [Keputusan]
+} as const;
