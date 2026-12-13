@@ -4,10 +4,10 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 
 import { setClockOffset } from '../domain/clock';
 import type { AppState } from '../domain/types';
-import { createDemoSlice } from './slices/demo';
+import { createDemoSlice, type DemoSlice } from './slices/demo';
 import { createNightsSlice, type NightsSlice } from './slices/nights';
 import { createOnboardingSlice, type OnboardingSlice } from './slices/onboarding';
-import { createSettingsSlice } from './slices/settings';
+import { createSettingsSlice, type SettingsSlice } from './slices/settings';
 import { createWeeklySlice } from './slices/weekly';
 
 const storage: StateStorage = {
@@ -34,7 +34,7 @@ const storage: StateStorage = {
   },
 };
 
-export type AppStore = AppState & OnboardingSlice & NightsSlice;
+export type AppStore = AppState & OnboardingSlice & NightsSlice & SettingsSlice & DemoSlice;
 
 export const useAppStore = create<AppStore>()(
   persist(
@@ -42,8 +42,8 @@ export const useAppStore = create<AppStore>()(
       ...createOnboardingSlice(set, get, store),
       ...createNightsSlice(set, get, store),
       ...createWeeklySlice(),
-      ...createSettingsSlice(),
-      ...createDemoSlice(),
+      ...createSettingsSlice(set, get, store),
+      ...createDemoSlice(set, get, store),
     }),
     {
       name: 'tooroo-store-v1',

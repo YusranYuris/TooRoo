@@ -28,6 +28,13 @@ export const RULES = {
 export const DEMO_NOTIFICATION_DELAY_SECONDS = 10;
 export const NOTIFICATION_LOOKAHEAD_NIGHTS = 3;
 
+export const HOME_RULES = {
+  CARD_AFTER_TARGET_MIN: 120,      // kartu malam tampil sampai target + 2 jam (docs/02 §5.4)
+  CARD_MIN_OPACITY: 0.6,           // kartu meredup dari 1.0 (reminder) ke 0.6 (target)
+  NIGHT_MODE_END_HOUR: 4,          // chip "Mode Malam" tampil 18.00–04.00 (docs/03 H)
+  REFRESH_MS: 10_000,              // seberapa sering hitung mundur diperbarui
+} as const;
+
 export const ONBOARDING_RULES = {
   BEDTIME_DEFAULT_MIN: 360,
   BEDTIME_FIRST_HOUR: 20,

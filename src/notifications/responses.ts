@@ -5,7 +5,6 @@ import { now } from '../domain/clock';
 import { resolveNight } from '../domain/nights';
 import { toNight } from '../domain/time';
 import { useAppStore } from '../store/useAppStore';
-import { TEST_NOTIFICATION_KIND } from './scheduler';
 import { SUPPORTS_LOCAL_NOTIFICATIONS } from './setup';
 
 function responseKey(response: Notifications.NotificationResponse): string {
@@ -21,7 +20,7 @@ export function listenForNotificationResponses(): (() => void) | undefined {
     if (!active || !response) return;
     const data = response.notification.request.content.data;
     const kind = data?.kind;
-    if (kind !== 'reminder' && kind !== 'nudge' && kind !== 'morning' && kind !== TEST_NOTIFICATION_KIND) return;
+    if (kind !== 'reminder' && kind !== 'nudge' && kind !== 'morning') return;
 
     // Expo can provide the same response through the listener and cold-start lookup.
     const key = responseKey(response);

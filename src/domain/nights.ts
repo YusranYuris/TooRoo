@@ -26,7 +26,7 @@ export function nightForTarget(existing: Night | undefined, nightDate: NightDate
   return existing ?? createPendingNight(nightDate, targetMin);
 }
 
-export function resolveNight(state: AppState, nightDate: NightDate): Night | null {
+export function resolveNight(state: Pick<AppState, 'profile' | 'goal' | 'weeks' | 'nights'>, nightDate: NightDate): Night | null {
   const firstWeek = state.weeks[0];
   if (!state.profile || !state.goal || !firstWeek || nightDate < firstWeek.startNightDate) return null;
   const week = state.weeks.find(({ nightDates }) => nightDates.includes(nightDate));

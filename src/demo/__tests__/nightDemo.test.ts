@@ -1,0 +1,66 @@
+import { PermissionStatus } from 'expo';
+import * as Notifications from 'expo-notifications';
+
+import { setClockOffset } from '../../domain/clock';
+import { appStoreReady, useAppStore } from '../../store/useAppStore';
+
+const DATE = '2026-12-13';
+
+function onboard(notifications: boolean) {
+  const store = useAppStore.getState();
+  store.beginAssessment(notifications);
+  store.updateOnboarding({ step: 'target', bpsSkipped: true, baselineBedtimeMin: 390 });
+  store.finishOnboarding();
+}
+
+async function withClock(at: Date, run: () => Promise<void>) {
+  await appStoreReady;
+  const initial = useAppStore.getState();
+  jest.useFakeTimers().setSystemTime(at);
+  try {
+    await run();
+  } finally {
+    setClockOffset(0);
+    useAppStore.setState(initial, true);
+    await useAppStore.persist.clearStorage();
+    jest.useRealTimers();
+  }
+}
+
+test('demo siang hari menggeser jam ke malam, menjadwalkan pada jam HP, dan bisa dikembalikan', async () => {
+  const noon = new Date(2026, 11, 13, 13);
+  await withClock(noon, async () => {
+    jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({
+      status: PermissionStatus.GRANTED, granted: true, canAskAgain: true, expires: 'never',
+    });
+    const schedule = jest.mocked(Notifications.scheduleNotificationAsync);
+    onboard(true);
+
+    await expect(useAppStore.getState().sendDemoNotification('reminder')).resolves.toBe(true);
+    // Target 00.15, jadi jam aplikasi = 23.45 (waktu reminder).
+    expect(useAppStore.getState().demo.clockOffsetMs).toBe(new Date(2026, 11, 13, 23, 45).getTime() - noon.getTime());
+    const reminders = schedule.mock.calls.filter(([request]) => request.content.data?.kind === 'reminder'
+      && request.content.data?.nightDate === DATE);
+    expect(reminders).toHaveLength(1);
+    expect(reminders[0]?.[0].trigger).toMatchObject({ date: new Date(noon.getTime() + 10_000) });
+
+    expect(useAppStore.getState().recordDeferral(DATE, 15, 'reminder')).toBe(true);
+    await expect(useAppStore.getState().sendDemoNotification('nudge')).resolves.toBe(true);
+    expect(useAppStore.getState().nights[DATE]?.deferrals).toHaveLength(1);
+    expect(useAppStore.getState().recordReady(DATE, 'nudge')).toBe(true);
+
+    await useAppStore.getState().resetDemoClock();
+    expect(useAppStore.getState().demo.clockOffsetMs).toBe(0);
+    expect(useAppStore.getState().nights[DATE]?.readyAt ?? null).toBeNull();
+  });
+});
+
+test('lewati malam bisa dibatalkan sebelum reminder', async () => {
+  await withClock(new Date(2026, 11, 13, 20), async () => {
+    onboard(false);
+    expect(useAppStore.getState().skipNight(DATE)).toBe(true);
+    expect(useAppStore.getState().nights[DATE]?.status).toBe('skipped');
+    expect(useAppStore.getState().unskipNight(DATE)).toBe(true);
+    expect(useAppStore.getState().nights[DATE]?.status).toBe('pending');
+  });
+});

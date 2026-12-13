@@ -6,8 +6,8 @@ import { useNotificationDeferSheet } from '../../hooks/useNotificationDeferSheet
 import { theme } from '../theme';
 import { BottomSheet } from './BottomSheet';
 import { Chip } from './Chip';
+import { DeferOption } from './DeferOption';
 import { OnboardingText } from './OnboardingText';
-import { SecondaryButton } from './SecondaryButton';
 
 export function NotificationDeferSheet() {
   const { opened, canNudge, nudgeEnabled, apply, close, displayUntil } = useNotificationDeferSheet();
@@ -20,12 +20,7 @@ export function NotificationDeferSheet() {
         {RULES.SNOOZE_OPTIONS_MIN.map((minutes) => {
           const label = COPY['defer.option'].replace('{n}', String(minutes));
           const detail = COPY['defer.until'].replace('{time}', displayUntil(minutes));
-          return (
-            <View key={minutes} style={styles.option}>
-              <SecondaryButton label={label} accessibilityLabel={`${label}. ${detail}`} onPress={() => apply(minutes)} />
-              <OnboardingText variant="small" style={styles.center}>{detail}</OnboardingText>
-            </View>
-          );
+          return <DeferOption key={minutes} label={label} detail={detail} onPress={() => apply(minutes)} />;
         })}
       </View>
       {nudgeEnabled && (
@@ -37,6 +32,5 @@ export function NotificationDeferSheet() {
 
 const styles = StyleSheet.create({
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(2) },
-  option: { flexGrow: 1, flexBasis: '45%', gap: theme.space(1) },
   center: { textAlign: 'center' },
 });

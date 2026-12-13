@@ -1,10 +1,13 @@
 import * as Notifications from 'expo-notifications';
 
-import { DEMO_NOTIFICATION_DELAY_SECONDS, NOTIFICATION_LOOKAHEAD_NIGHTS } from '../config/rules';
-import { NOTIFICATION_TEST_COPY } from '../content/notificationTest';
-import { now } from '../domain/clock';
+import { DEMO_NOTIFICATION_DELAY_SECONDS, NOTIFICATION_LOOKAHEAD_NIGHTS, RULES } from '../config/rules';
+import { COPY } from '../content/copy';
+import { NUDGES } from '../content/nudges';
+import type { DemoNotificationKind } from '../demo/nightDemo';
+import { now, toDeviceDate } from '../domain/clock';
 import { resolveNight } from '../domain/nights';
-import { formatLocalDate, shiftNightDate, toNight } from '../domain/time';
+import { nudgesFired, pickNudgeMessage } from '../domain/nudge';
+import { formatLocalDate, formatNightMin, fromNight, shiftNightDate, toNight } from '../domain/time';
 import type { AppState, Night, NightDate, ScheduledNotif } from '../domain/types';
 import { getScheduleStart, planNightNotifications, stripFutureSchedules, type PlannedNotification } from './nightPlan';
 import {
@@ -12,7 +15,6 @@ import {
   LAST_NIGHT_NOTIFICATION_CATEGORY,
   NIGHT_NOTIFICATION_CATEGORY,
   NOTIFICATION_CHANNEL_ID,
-  requestNotificationPermission,
   setupNotifications,
   SUPPORTS_LOCAL_NOTIFICATIONS,
 } from './setup';
@@ -103,7 +105,9 @@ async function scheduleNightNotification(nightDate: NightDate, plan: PlannedNoti
         categoryIdentifier: kind === 'morning' ? undefined : lastNudge ? LAST_NIGHT_NOTIFICATION_CATEGORY : NIGHT_NOTIFICATION_CATEGORY,
         data: { kind, nightDate, ...(messageId ? { messageId } : {}) },
       },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: NOTIFICATION_CHANNEL_ID },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE, date: toDeviceDate(date), channelId: NOTIFICATION_CHANNEL_ID,
+      },
     });
     return { id, kind, fireAt: date.toISOString(), ...(messageId ? { messageId } : {}) };
   } catch {
@@ -112,39 +116,63 @@ async function scheduleNightNotification(nightDate: NightDate, plan: PlannedNoti
 }
 
 const MILLISECONDS_PER_SECOND = 1000;
-export const TEST_NOTIFICATION_KIND = 'tooroo-notification-test';
 
-export type NotificationTestResult =
-  | 'scheduled'
-  | 'denied'
-  | 'unavailable'
-  | 'setupFailed'
-  | 'permissionFailed'
-  | 'failed';
+/** Dipanggil setelah jam demo dan record malam disiapkan. */
+export function scheduleDemoNotification(
+  read: ReadState, write: WriteNights, nightDate: NightDate, kind: DemoNotificationKind,
+): Promise<boolean> {
+  // Satu antrean dengan rescheduleAll, supaya jadwal demo tidak terhapus oleh refresh yang berjalan.
+  const result = scheduling.then(async () => {
+    await refreshSchedules(read, write);
+    return addDemoNotification(read, write, nightDate, kind);
+  }).catch(() => false);
+  scheduling = result.then(() => {});
+  return result;
+}
 
-export async function scheduleTestNotification(): Promise<NotificationTestResult> {
-  if (!SUPPORTS_LOCAL_NOTIFICATIONS) return 'unavailable';
+async function addDemoNotification(
+  read: ReadState, write: WriteNights, nightDate: NightDate, kind: DemoNotificationKind,
+): Promise<boolean> {
+  const { nights } = read();
+  const night = nights[nightDate];
+  if (!night || !await setupNotifications()) return false;
 
-  try {
-    const permission = await requestNotificationPermission();
-    if (permission !== 'granted') return permission;
-
-    const date = new Date(now().getTime() + DEMO_NOTIFICATION_DELAY_SECONDS * MILLISECONDS_PER_SECOND);
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: NOTIFICATION_TEST_COPY.title,
-        body: NOTIFICATION_TEST_COPY.body,
-        categoryIdentifier: NIGHT_NOTIFICATION_CATEGORY,
-        data: { kind: TEST_NOTIFICATION_KIND },
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date,
-        channelId: NOTIFICATION_CHANNEL_ID,
-      },
-    });
-    return 'scheduled';
-  } catch {
-    return 'failed';
+  const at = now();
+  const date = new Date(at.getTime() + DEMO_NOTIFICATION_DELAY_SECONDS * MILLISECONDS_PER_SECOND);
+  let plan: PlannedNotification;
+  if (kind === 'reminder') {
+    plan = {
+      kind, date,
+      title: COPY['notif.reminder.title'].replace('{target}', formatNightMin(night.targetMin)),
+      body: COPY['notif.reminder.body'],
+    };
+  } else {
+    const message = pickNudgeMessage(nights, nightDate, NUDGES, Math.random)
+      ?? NUDGES[Math.floor(Math.random() * NUDGES.length)];
+    const beforeTarget = date < fromNight(nightDate, night.targetMin);
+    plan = {
+      kind, date,
+      title: COPY[beforeTarget ? 'notif.nudge.titleBefore' : 'notif.nudge.titleAfter'],
+      body: message.text,
+      messageId: message.id,
+      lastNudge: nudgesFired(night, at) + 1 >= RULES.MAX_NUDGES_PER_NIGHT,
+    };
   }
+
+  const entry = await scheduleNightNotification(nightDate, plan);
+  if (!entry) return false;
+  write((state) => {
+    const latest = state.nights[nightDate] ?? night;
+    return {
+      nights: {
+        ...state.nights,
+        [nightDate]: {
+          ...latest,
+          scheduled: [...latest.scheduled, entry],
+          nudgeMessageIds: entry.messageId ? [...latest.nudgeMessageIds, entry.messageId] : latest.nudgeMessageIds,
+        },
+      },
+    };
+  });
+  return true;
 }

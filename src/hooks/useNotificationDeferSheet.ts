@@ -11,7 +11,7 @@ export function useNotificationDeferSheet() {
   const night = useAppStore((state) => deferNight ? state.nights[deferNight] : undefined);
   const recordDeferral = useAppStore((state) => state.recordDeferral);
   const nudgeEnabled = useAppStore((state) => state.settings.notificationsEnabled && state.settings.nudgeEnabled);
-  const source = deferSource === 'reminder' || deferSource === 'nudge' ? deferSource : null;
+  const source = deferSource === 'reminder' || deferSource === 'nudge' || deferSource === 'home' ? deferSource : null;
   const opened = Boolean(deferNight && source);
   const at = now();
   const canNudge = nudgeEnabled && (!night || canSendAnotherNudge(night, at));

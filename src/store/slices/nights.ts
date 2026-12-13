@@ -3,7 +3,7 @@ import type { StateCreator } from 'zustand';
 import { RULES } from '../../config/rules';
 import { now } from '../../domain/clock';
 import { resolveNight } from '../../domain/nights';
-import { formatLocalDate, toNight } from '../../domain/time';
+import { formatLocalDate, fromNight, toNight } from '../../domain/time';
 import type { AppState, Deferral, Night, NightDate } from '../../domain/types';
 import { rescheduleAll } from '../../notifications/scheduler';
 import type { AppStore } from '../useAppStore';
@@ -13,6 +13,8 @@ export interface NightsSlice extends Pick<AppState, 'nights'> {
   ensureTonight: () => void;
   recordReady: (nightDate: NightDate, source: Deferral['source']) => boolean;
   recordDeferral: (nightDate: NightDate, minutes: Deferral['minutes'], source: Deferral['source']) => boolean;
+  skipNight: (nightDate: NightDate) => boolean;
+  unskipNight: (nightDate: NightDate) => boolean;
   rescheduleNotifications: () => Promise<void>;
 }
 
@@ -67,6 +69,21 @@ export const createNightsSlice: StateCreator<AppStore, [], [], NightsSlice> = (s
         reminderResponse,
         deferrals: [...night.deferrals, { at: at.toISOString(), minutes, source }],
       });
+      void rescheduleNotifications().catch(() => {});
+      return true;
+    },
+    skipNight: (nightDate) => {
+      const night = currentPendingNight(now(), nightDate);
+      if (!night || night.readyAt) return false;
+      saveNight({ ...night, status: 'skipped' });
+      void rescheduleNotifications().catch(() => {});
+      return true;
+    },
+    unskipNight: (nightDate) => {
+      const night = get().nights[nightDate];
+      const reminderAt = night && fromNight(nightDate, night.targetMin - RULES.WIND_DOWN_LEAD_MIN);
+      if (!night || night.status !== 'skipped' || !reminderAt || now() >= reminderAt) return false;
+      saveNight({ ...night, status: 'pending' });
       void rescheduleNotifications().catch(() => {});
       return true;
     },
