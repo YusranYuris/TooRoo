@@ -37,6 +37,7 @@ export const HOME_RULES = {
 
 export const MORNING_RULES = {
   LOG_FROM_HOUR: 4,                // kartu log pagi tampil 04.00–12.00 (docs/02 §6)
+  NOTIFY_LATEST_MIN_OF_DAY: 705,   // notifikasi log pagi paling siang 11.45, sebelum batas 12.00
   EDIT_MINUTE_STEP: 5,             // picker koreksi jam tidur (docs/02 §2)
   DEMO_LATE_MIN: 30,               // dugaan demo = target + 30 menit (docs/03 D)
   DEMO_LATEST_HOUR: 11,            // jam aplikasi demo paling siang, sebelum batas 12.00

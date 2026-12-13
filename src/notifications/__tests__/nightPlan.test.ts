@@ -48,3 +48,13 @@ test('penggantian jadwal mempertahankan nudge yang sudah jatuh tempo dan melepas
   ]);
   expect(plan({ ...deferred, scheduled: planned.scheduled }, 360)).toEqual([expect.objectContaining({ kind: 'morning' })]);
 });
+
+test.each([
+  [180, 600],                          // bangun 03.00 → 04.00
+  [420, 795],                          // bangun 07.00 → 07.15
+  [715, 1065],                         // bangun 11.55 → 11.45
+])('log pagi untuk jam bangun %i tetap di jendela kartu pagi', (wake, nightMin) => {
+  const morning = planNightNotifications(night, undefined, {}, wake, false, timeAt(0), () => 0)
+    .find(({ kind }) => kind === 'morning');
+  expect(morning?.date).toEqual(fromNight(DATE, nightMin));
+});

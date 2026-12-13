@@ -310,3 +310,4 @@ Baseline 01:00 (`420`), bangun 07:00 → final `300` (23:00), retreatCap `420`.
 - 2026-12-13 — Pemicu yang dipilih setelah minggu ditutup menghitung ulang temuan, `hardShare`, dan usulan, selama refleksi belum dimulai — sheet pemicu malam terakhir muncul setelah konfirmasi.
 - 2026-12-13 — Kemajuan Bertahap: bila rata-rata jam tidur lebih malam dari awal, kalimatnya menyebut "lebih malam" dan teks Bagikan mengikuti kalimat itu — template "masih mirip" atau "lebih awal" akan jadi klaim yang tidak benar.
 - 2026-12-13 — Tip Insight "Mengurangi 15 menit" hanya menyebut pemicu yang bisa dikendalikan. Bar pemicu = jumlah malam ÷ malam tidak tercapai.
+- 2026-12-13 — Notifikasi log pagi dijadwalkan paling awal 04.00 dan paling siang 11.45 — jam bangun 03.00 atau 11.55 akan membuatnya jatuh di luar jendela kartu log pagi (04.00–12.00).

@@ -63,7 +63,8 @@ function openFromResponse(action: string, kind: string, nightDate: unknown) {
   let refreshing = false;
   if (date && source && canAct && action === 'READY') refreshing = state.recordReady(date, source);
 
-  router.navigate({
+  // dismissTo kembali ke tab yang sudah ada; navigate akan menumpuk salinan tab baru.
+  router.dismissTo({
     pathname: '/(tabs)',
     params: {
       deferNight: date && source && canAct && action === 'LATER' ? date : '',

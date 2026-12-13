@@ -1,5 +1,5 @@
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { MORNING_RULES } from '../config/rules';
 import { COPY } from '../content/copy';
@@ -23,7 +23,6 @@ export function useMorningLog(at: Date) {
   const goal = useAppStore((state) => state.goal);
   const weeks = useAppStore((state) => state.weeks);
   const nights = useAppStore((state) => state.nights);
-  const promoteNights = useAppStore((state) => state.promoteNights);
   const confirmLastNight = useAppStore((state) => state.confirmLastNight);
   const skipLastNight = useAppStore((state) => state.skipLastNight);
   const saveTrigger = useAppStore((state) => state.saveTrigger);
@@ -33,8 +32,6 @@ export function useMorningLog(at: Date) {
   const [editingDate, setEditingDate] = useState<NightDate | null>(null);
   // Sheet yang ditutup tanpa memilih muncul lagi saat app dibuka ulang.
   const [dismissedDate, setDismissedDate] = useState<NightDate | null>(null);
-
-  useEffect(() => { promoteNights(); }, [at, promoteNights]);
 
   const nightDate = lastNightDate(at);
   const night = resolveNight({ profile, goal, weeks, nights }, nightDate);

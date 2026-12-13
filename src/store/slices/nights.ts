@@ -18,6 +18,10 @@ export interface NightsSlice extends Pick<AppState, 'nights'> {
   skipNight: (nightDate: NightDate) => boolean;
   unskipNight: (nightDate: NightDate) => boolean;
   rescheduleNotifications: () => Promise<void>;
+  /** Transisi berbasis waktu tanpa menjadwal ulang notifikasi. */
+  applyTimeTransitions: () => void;
+  /** Satu pintu transisi waktu (docs/06 "Aliran data"). */
+  tick: () => Promise<void>;
   promoteNights: () => void;
   confirmLastNight: (nightDate: NightDate, actualMin?: NightMin) => boolean;
   skipLastNight: (nightDate: NightDate) => boolean;
@@ -59,6 +63,15 @@ export const createNightsSlice: StateCreator<AppStore, [], [], NightsSlice> = (s
   return {
     nights: {},
     rescheduleNotifications,
+    applyTimeTransitions: () => {
+      get().promoteNights();
+      get().advanceWeek();
+      get().ensureTonight();
+    },
+    tick: () => {
+      get().applyTimeTransitions();
+      return rescheduleNotifications();
+    },
     ensureTonight: () => {
       const at = now();
       if (at.getHours() < RULES.NIGHT_END_HOUR) return;

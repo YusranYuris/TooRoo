@@ -21,6 +21,8 @@ export const createDemoSlice: StateCreator<AppStore, [], [], DemoSlice> = (set, 
     const clockOffsetMs = get().demo.clockOffsetMs + shiftMs;
     setClockOffset(clockOffsetMs);
     set(({ nights }) => ({ demo: { clockOffsetMs }, nights: { ...nights, [night.nightDate]: night } }));
+    // scheduleDemoNotification menjadwal ulang dulu, jadi di sini cukup transisinya.
+    get().applyTimeTransitions();
     return scheduleDemoNotification(get, (update) => set(update), night.nightDate, kind);
   },
   // Kembali ke jam HP dan buang record malam yang dipakai demo.
@@ -32,6 +34,6 @@ export const createDemoSlice: StateCreator<AppStore, [], [], DemoSlice> = (set, 
       if (demoNight) delete rest[demoNight];
       return { demo: { clockOffsetMs: 0 }, nights: rest };
     });
-    await get().rescheduleNotifications();
+    await get().tick();
   },
 });

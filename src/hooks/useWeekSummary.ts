@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Share } from 'react-native';
 
 import { RULES } from '../config/rules';
@@ -84,9 +84,6 @@ export function useWeekSummary() {
   const goal = useAppStore((state) => state.goal);
   const weeks = useAppStore((state) => state.weeks);
   const nights = useAppStore((state) => state.nights);
-  const advanceWeek = useAppStore((state) => state.advanceWeek);
-
-  useEffect(() => { advanceWeek(); }, [at, advanceWeek]);
 
   const summary = useMemo(() => {
     const week = weeks.at(-1);

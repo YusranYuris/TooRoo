@@ -1,8 +1,8 @@
-import { RULES } from '../config/rules';
+import { MORNING_RULES, RULES } from '../config/rules';
 import { COPY } from '../content/copy';
 import { NUDGES } from '../content/nudges';
 import { canSendAnotherNudge, nudgesFired, pickNudgeMessage, snoozeUntil } from '../domain/nudge';
-import { formatNightMin, fromNight, MIDNIGHT_NIGHT_MIN, toNight } from '../domain/time';
+import { formatNightMin, fromNight, MIDNIGHT_NIGHT_MIN, MINUTES_PER_HOUR, toNight } from '../domain/time';
 import type { AppState, Night, NightDate, ScheduledNotif } from '../domain/types';
 
 export interface PlannedNotification {
@@ -43,9 +43,14 @@ export function planNightNotifications(
 
   const { nightDate, targetMin } = night;
   const targetAt = fromNight(nightDate, targetMin);
+  // Dijaga di dalam jendela kartu log pagi, supaya ketukan notifikasinya selalu menemukan kartu.
+  const morningMin = Math.min(
+    MORNING_RULES.NOTIFY_LATEST_MIN_OF_DAY,
+    Math.max(MORNING_RULES.LOG_FROM_HOUR * MINUTES_PER_HOUR, wakeMinOfDay + RULES.MORNING_LOG_OFFSET_MIN),
+  );
   const plans: PlannedNotification[] = [{
     kind: 'morning',
-    date: fromNight(nightDate, MIDNIGHT_NIGHT_MIN + wakeMinOfDay + RULES.MORNING_LOG_OFFSET_MIN),
+    date: fromNight(nightDate, MIDNIGHT_NIGHT_MIN + morningMin),
     title: COPY['notif.morning.title'],
     body: COPY['notif.morning.body'],
   }];

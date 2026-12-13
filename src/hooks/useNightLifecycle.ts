@@ -4,6 +4,10 @@ import { AppState } from 'react-native';
 import { HOME_RULES } from '../config/rules';
 import { useAppStore } from '../store/useAppStore';
 
+function tick() {
+  void useAppStore.getState().tick().catch(() => {});
+}
+
 export function useNightLifecycle(enabled: boolean) {
   const target = useAppStore((state) => state.goal?.currentTargetMin);
   const notificationsEnabled = useAppStore((state) => state.settings.notificationsEnabled);
@@ -14,14 +18,8 @@ export function useNightLifecycle(enabled: boolean) {
 
     try {
       const subscription = AppState.addEventListener('change', (status) => {
-        const state = useAppStore.getState();
-        if (status === 'background') state.recordAppBackground();
-        if (status === 'active') {
-          state.promoteNights();
-          state.advanceWeek();
-          state.ensureTonight();
-          void state.rescheduleNotifications().catch(() => {});
-        }
+        if (status === 'background') useAppStore.getState().recordAppBackground();
+        if (status === 'active') tick();
       });
       return () => {
         try {
@@ -35,23 +33,17 @@ export function useNightLifecycle(enabled: boolean) {
     }
   }, [enabled]);
 
+  // App start, serta saat target atau pengaturan notifikasi berubah.
   useEffect(() => {
     if (!enabled || (AppState.currentState && AppState.currentState !== 'active')) return;
-    const state = useAppStore.getState();
-    state.promoteNights();
-    state.advanceWeek();
-    state.ensureTonight();
-    void state.rescheduleNotifications().catch(() => {});
+    tick();
   }, [enabled, target, notificationsEnabled, nudgeEnabled]);
 
-  // Batas minggu juga bisa terlewati selagi app terbuka (mis. pukul 12.00 atau jam demo).
+  // Batas waktu juga bisa terlewati selagi app terbuka. Jadwal notifikasi tidak disentuh di sini
+  // supaya notifikasi demo 10 detik tidak terhapus.
   useEffect(() => {
     if (!enabled) return;
-    const interval = setInterval(() => {
-      const state = useAppStore.getState();
-      state.promoteNights();
-      state.advanceWeek();
-    }, HOME_RULES.REFRESH_MS);
+    const interval = setInterval(() => useAppStore.getState().applyTimeTransitions(), HOME_RULES.REFRESH_MS);
     return () => clearInterval(interval);
   }, [enabled]);
 }

@@ -56,3 +56,40 @@ test('tutup minggu → temuan → niat → keputusan → minggu baru + jadwal ul
     jest.useRealTimers();
   }
 });
+
+test('tick menutup minggu, membuat malam ini, lalu menjadwal ulang', async () => {
+  await appStoreReady;
+  const initial = useAppStore.getState();
+  jest.useFakeTimers().setSystemTime(new Date(2026, 11, 8, 13));
+  try {
+    const nights = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((index) => {
+      const nightDate = shiftNightDate('2026-12-01', index);
+      // Malam terakhir belum dikonfirmasi; sudah lewat pukul 12.00.
+      const night: Night = index === 6 ? createPendingNight(nightDate, 405)
+        : { ...createPendingNight(nightDate, 405), status: 'confirmed', actualMin: 400, hit: true };
+      return [nightDate, night];
+    }));
+    useAppStore.setState({
+      profile: {
+        onboardedAt: new Date(2026, 11, 1, 19).toISOString(), bpsAnswers: [], bpsScore: null, bpsSkipped: true,
+        baselineBedtimeMin: 420, wakeMinOfDay: 420, wakeIsEarliestOfWeek: false,
+        finalTargetMin: 300, retreatCapMin: 420,
+      },
+      goal: { currentTargetMin: 405, history: [], consecutiveLowWeeks: 0 },
+      weeks: [createFirstWeek(new Date(2026, 11, 1, 19), 405)],
+      nights,
+    });
+    jest.mocked(rescheduleAll).mockClear();
+
+    await useAppStore.getState().tick();
+
+    const state = useAppStore.getState();
+    expect(state.nights['2026-12-07'].status).toBe('provisional');
+    expect(state.weeks[0]).toMatchObject({ state: 'ready', validCount: 6, band: 'high' });
+    expect(state.nights['2026-12-08']).toMatchObject({ status: 'pending', targetMin: 405 });
+    expect(rescheduleAll).toHaveBeenCalled();
+  } finally {
+    useAppStore.setState(initial, true);
+    jest.useRealTimers();
+  }
+});

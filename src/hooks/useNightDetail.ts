@@ -66,6 +66,6 @@ export function useNightDetail(nightDate: NightDate) {
       editNightTrigger(nightDate, triggerId, note);
       setSheet(null);
     },
-    confirm: () => router.navigate('/(tabs)'),
+    confirm: () => router.dismissTo('/(tabs)'),
   };
 }
