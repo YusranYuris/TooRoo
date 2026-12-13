@@ -30,6 +30,13 @@ export function rescheduleAll(read: ReadState, write: WriteNights): Promise<void
   return scheduling;
 }
 
+/** Untuk "Hapus Semua Data": diantrekan setelah penjadwalan yang sedang berjalan. */
+export function cancelAllNotifications(): Promise<void> {
+  if (!SUPPORTS_LOCAL_NOTIFICATIONS) return Promise.resolve();
+  scheduling = scheduling.then(() => Notifications.cancelAllScheduledNotificationsAsync()).catch(() => {});
+  return scheduling;
+}
+
 async function refreshSchedules(read: ReadState, write: WriteNights): Promise<void> {
   if (!SUPPORTS_LOCAL_NOTIFICATIONS || !read().profile) return;
 

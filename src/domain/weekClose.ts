@@ -1,5 +1,5 @@
 import { applyDecision, proposeNextTarget, updateLowWeeks, type ProposalAction } from './adaptation';
-import { createPendingNight, lastNightDate, promoteProvisional } from './nights';
+import { createPendingNight, guessBedtime, lastNightDate, promoteProvisional } from './nights';
 import { createFirstWeek } from './onboarding';
 import { fromNight, NIGHT_END_NIGHT_MIN, shiftNightDate } from './time';
 import type { AppState, GoalState, Night, NightDate, Week } from './types';
@@ -119,18 +119,43 @@ export function advanceWeeks(state: WeekState, at: Date): WeekPatch | null {
   }
 
   const current = { ...state, nights: promoteProvisional(nights, at) };
-  if (readiness.status === 'paused') {
-    const paused: Week = {
-      ...readiness.week,
-      state: 'paused',
-      closedAt: at.toISOString(),
-      ...weekStats(weekNights(readiness.week, current.nights)),
-    };
-    return startNextWeek({ ...current, weeks: replaceLast(state.weeks, paused) }, goal, at);
-  }
+  return finishWeek(readiness.week, current, goal, readiness.status, at);
+}
 
-  const closed = closeReady(readiness.week, current, goal, at);
-  return { goal: closed.goal, nights: current.nights, weeks: replaceLast(state.weeks, closed.week) };
+/** Simpan minggu yang sudah final: siap direfleksikan, atau jeda lalu langsung minggu baru. */
+function finishWeek(week: Week, state: WeekState, goal: GoalState, status: 'ready' | 'paused', at: Date): WeekPatch {
+  if (status === 'paused') {
+    const paused: Week = {
+      ...week, state: 'paused', closedAt: at.toISOString(), ...weekStats(weekNights(week, state.nights)),
+    };
+    return startNextWeek({ ...state, weeks: replaceLast(state.weeks, paused) }, goal, at);
+  }
+  const closed = closeReady(week, state, goal, at);
+  return { goal: closed.goal, nights: state.nights, weeks: replaceLast(state.weeks, closed.week) };
+}
+
+/**
+ * "Tutup minggu sekarang" (Mode Demo): hanya malam yang sudah lewat atau terkonfirmasi yang
+ * dihitung, dan yang belum dijawab menjadi `provisional`. `null` = belum ada yang bisa ditutup.
+ */
+export function closeWeekNow(state: WeekState, at: Date): WeekPatch | null {
+  const week = state.weeks.at(-1);
+  const { goal, profile } = state;
+  if (!week || !goal || !profile || week.state !== 'running') return null;
+
+  const lastNight = lastNightDate(at);
+  const nightDates = week.nightDates.filter((date) => date <= lastNight || state.nights[date]?.status === 'confirmed');
+  if (nightDates.length === 0) return null;
+
+  const nights = { ...state.nights };
+  for (const date of nightDates) {
+    const night = nights[date] ?? createPendingNight(date, week.targetMin);
+    const guess = guessBedtime(night);
+    nights[date] = night.status === 'pending'
+      ? { ...night, status: 'provisional', guessMin: guess, actualMin: guess } : night;
+  }
+  const status = nightDates.some((date) => nights[date].status === 'confirmed') ? 'ready' : 'paused';
+  return finishWeek({ ...week, nightDates }, { ...state, nights }, goal, status, at);
 }
 
 /** Respons atas usulan sekaligus membuka minggu berikutnya (docs/02 §7.5). */

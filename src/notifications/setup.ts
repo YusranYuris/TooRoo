@@ -96,6 +96,14 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   }
 }
 
+export async function hasNotificationPermission(): Promise<boolean | null> {
+  try {
+    return allowsNotifications(await Notifications.getPermissionsAsync());
+  } catch {
+    return null;
+  }
+}
+
 export function allowsNotifications(permission: Notifications.NotificationPermissionsStatus): boolean {
   return permission.granted
     || permission.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;

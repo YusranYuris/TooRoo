@@ -4,7 +4,7 @@ import { createFirstWeek } from '../onboarding';
 import { answerFinding, findingStep } from '../reflection';
 import { shiftNightDate } from '../time';
 import type { Night, Profile } from '../types';
-import { advanceWeeks, decideProposal, refreshClosedWeek, type WeekState } from '../weekClose';
+import { advanceWeeks, closeWeekNow, decideProposal, refreshClosedWeek, type WeekState } from '../weekClose';
 
 const START = '2026-12-01';
 const date = (index: number) => shiftNightDate(START, index);
@@ -146,4 +146,27 @@ test('data Insight: titik kosong untuk malam tanpa konfirmasi, pemicu per kelomp
   expect(deviationPoints([0, 1, 2, 3, 4].map(date), nights).map(({ delta }) => delta))
     .toEqual([-5, 45, 45, null, null]);
   expect(triggerGroups(nights).map(({ total }) => total)).toEqual([0, 1]);
+});
+
+test('tutup minggu sekarang: hanya malam lewat dihitung, yang belum dijawab jadi provisional', () => {
+  const at = new Date(2026, 11, 4, 13);
+  const week = createFirstWeek(new Date(2026, 11, 1, 19), 405);
+  const state = {
+    profile: {
+      onboardedAt: null, bpsAnswers: [], bpsScore: null, bpsSkipped: true,
+      baselineBedtimeMin: 420, wakeMinOfDay: 420, wakeIsEarliestOfWeek: false,
+      finalTargetMin: 300, retreatCapMin: 420,
+    },
+    goal: { currentTargetMin: 405, history: [], consecutiveLowWeeks: 0 },
+    weeks: [week],
+    nights: { '2026-12-01': { ...createPendingNight('2026-12-01', 405), status: 'confirmed' as const, actualMin: 400 } },
+  };
+
+  const patch = closeWeekNow(state, at);
+  expect(patch?.weeks[0]).toMatchObject({
+    state: 'ready', nightDates: ['2026-12-01', '2026-12-02', '2026-12-03'], validCount: 1, hitCount: 1,
+  });
+  expect(patch?.nights['2026-12-02']?.status).toBe('provisional');
+  // Hari pertama: belum ada malam yang lewat.
+  expect(closeWeekNow({ ...state, nights: {} }, new Date(2026, 11, 1, 13))).toBeNull();
 });

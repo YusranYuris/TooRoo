@@ -4,7 +4,6 @@ export const FOUNDATION_COPY = {
   target: 'Target awal',
   assessment: 'Asesmen',
   logDetail: 'Detail catatan tidur',
-  placeholder: 'Layar ini masih disiapkan.',
   loading: 'Menyiapkan TooRoo…',
   error: 'TooRoo belum bisa membuka layar ini.',
   retry: 'Coba lagi',

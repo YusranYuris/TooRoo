@@ -1,40 +1,55 @@
-import { StyleSheet, Text } from 'react-native';
-
 import { COPY } from '@/content/copy';
 import { DEMO_COPY } from '@/content/demo';
+import { useDeleteData } from '@/hooks/useDeleteData';
+import { useDemoData } from '@/hooks/useDemoData';
 import { useDemoNotifications } from '@/hooks/useDemoNotifications';
-import { PlaceholderScreen } from '@/ui/components/PlaceholderScreen';
+import { BackButton } from '@/ui/components/BackButton';
+import { OnboardingText } from '@/ui/components/OnboardingText';
 import { PrimaryButton } from '@/ui/components/PrimaryButton';
+import { ScreenContainer } from '@/ui/components/ScreenContainer';
 import { SecondaryButton } from '@/ui/components/SecondaryButton';
-import { theme } from '@/ui/theme';
+import { SectionLabel } from '@/ui/components/SectionLabel';
+import { TabHeader } from '@/ui/components/TabHeader';
+
+const SCENARIOS = ['smooth', 'medium', 'heavyHabit', 'heavyTask', 'progress'] as const;
 
 export default function Demo() {
   const { pending, result, clockShifted, run, reset } = useDemoNotifications();
+  const data = useDemoData();
+  const confirmDelete = useDeleteData();
 
   return (
-    <PlaceholderScreen backTo="/(tabs)/profile" title={COPY['prof.demo']} description={DEMO_COPY.label}>
+    <ScreenContainer>
+      <TabHeader title={COPY['prof.demo']} />
+      <OnboardingText variant="accent">{DEMO_COPY.label}</OnboardingText>
+
+      <SectionLabel>{DEMO_COPY.notifications}</SectionLabel>
       <PrimaryButton label={DEMO_COPY.reminder} disabled={pending} onPress={() => run('reminder')} />
       <PrimaryButton label={DEMO_COPY.nudge} disabled={pending} onPress={() => run('nudge')} />
       <PrimaryButton label={DEMO_COPY.morning} disabled={pending} onPress={() => run('morning')} />
       {(pending || result) && (
-        <Text accessibilityLiveRegion="polite" style={styles.status}>
+        <OnboardingText variant="muted" accessibilityLiveRegion="polite">
           {DEMO_COPY[pending || !result ? 'pending' : result]}
-        </Text>
+        </OnboardingText>
       )}
       {clockShifted && (
         <>
-          <Text style={styles.status}>{DEMO_COPY.clockShifted}</Text>
+          <OnboardingText variant="muted">{DEMO_COPY.clockShifted}</OnboardingText>
           <SecondaryButton label={DEMO_COPY.resetClock} disabled={pending} onPress={reset} />
         </>
       )}
-    </PlaceholderScreen>
+
+      <SectionLabel>{DEMO_COPY.data}</SectionLabel>
+      {SCENARIOS.map((scenario) => (
+        <SecondaryButton key={scenario} label={DEMO_COPY[scenario]} disabled={pending} onPress={() => data.seed(scenario)} />
+      ))}
+      <PrimaryButton label={DEMO_COPY.closeWeek} disabled={pending} onPress={data.closeWeek} />
+      {data.message && (
+        <OnboardingText variant="muted" accessibilityLiveRegion="polite">{DEMO_COPY[data.message]}</OnboardingText>
+      )}
+
+      <SecondaryButton label={DEMO_COPY.resetAll} disabled={pending} onPress={confirmDelete} />
+      <BackButton fallback="/(tabs)/profile" />
+    </ScreenContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  status: {
-    color: theme.color.textMuted,
-    fontFamily: theme.font.family,
-    fontSize: theme.font.body,
-  },
-});

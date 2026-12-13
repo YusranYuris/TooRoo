@@ -8,6 +8,7 @@ import { appStoreReady, useAppStore } from '../useAppStore';
 jest.mock('../../notifications/scheduler', () => ({
   rescheduleAll: jest.fn().mockResolvedValue(undefined),
   scheduleDemoNotification: jest.fn(),
+  cancelAllNotifications: jest.fn().mockResolvedValue(undefined),
 }));
 
 test('tutup minggu → temuan → niat → keputusan → minggu baru + jadwal ulang', async () => {
@@ -88,6 +89,36 @@ test('tick menutup minggu, membuat malam ini, lalu menjadwal ulang', async () =>
     expect(state.weeks[0]).toMatchObject({ state: 'ready', validCount: 6, band: 'high' });
     expect(state.nights['2026-12-08']).toMatchObject({ status: 'pending', targetMin: 405 });
     expect(rescheduleAll).toHaveBeenCalled();
+  } finally {
+    useAppStore.setState(initial, true);
+    jest.useRealTimers();
+  }
+});
+
+test('isi data dummy lalu hapus semua data', async () => {
+  await appStoreReady;
+  const initial = useAppStore.getState();
+  jest.useFakeTimers().setSystemTime(new Date(2026, 11, 13, 13));
+  try {
+    const state = () => useAppStore.getState();
+    state().beginAssessment(false);
+    state().updateOnboarding({ step: 'target', bpsSkipped: true, baselineBedtimeMin: 420 });
+    state().finishOnboarding();
+
+    expect(state().seedDemoData('heavyHabit')).toBe(true);
+    expect(state().weeks[0]).toMatchObject({ state: 'ready', band: 'low' });
+    expect(state().closeDemoWeek()).toBe('ready');
+    // Skenario bisa diganti tanpa onboarding ulang.
+    expect(state().seedDemoData('smooth')).toBe(true);
+    expect(state().weeks[0]).toMatchObject({ state: 'ready', band: 'high' });
+    expect(state().goal).toMatchObject({ currentTargetMin: 405, consecutiveLowWeeks: 0 });
+
+    await state().deleteAllData();
+    expect(state()).toMatchObject({
+      profile: null, goal: null, nights: {}, weeks: [],
+      settings: { notificationsEnabled: false, nudgeEnabled: true },
+      onboarding: { step: 'welcome' },
+    });
   } finally {
     useAppStore.setState(initial, true);
     jest.useRealTimers();
