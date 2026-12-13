@@ -11,8 +11,17 @@ export const NIGHT_END_NIGHT_MIN = MIDNIGHT_NIGHT_MIN + NIGHT_END_MIN;
 
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
+/** Jam dinding (mis. 01.05) → menit sejak 00.00. Bukan `nightMin`; lihat `minOfDayToNightMin`. */
+export function toMinOfDay(hour: number, minute: number): MinOfDay {
+  return hour * MINUTES_PER_HOUR + minute;
+}
+
+export function splitMinOfDay(minutes: MinOfDay): { hour: number; minute: number } {
+  return { hour: Math.floor(minutes / MINUTES_PER_HOUR), minute: minutes % MINUTES_PER_HOUR };
+}
+
 export function toNight(date: Date): { nightDate: NightDate; nightMin: NightMin } | null {
-  const clockMinutes = date.getHours() * MINUTES_PER_HOUR + date.getMinutes();
+  const clockMinutes = toMinOfDay(date.getHours(), date.getMinutes());
   if (!Number.isFinite(clockMinutes) || (clockMinutes >= NIGHT_END_MIN && clockMinutes < NIGHT_START_MIN)) {
     return null;
   }
@@ -23,7 +32,7 @@ export function toNight(date: Date): { nightDate: NightDate; nightMin: NightMin 
 
   return {
     nightDate: formatLocalDate(start),
-    nightMin: clockMinutes - NIGHT_START_MIN + (beforeNoon ? MINUTES_PER_DAY : 0),
+    nightMin: minOfDayToNightMin(clockMinutes),
   };
 }
 
@@ -53,7 +62,8 @@ export function nightMinToMinOfDay(nightMin: NightMin): MinOfDay {
 }
 
 export function formatMinOfDay(minutes: MinOfDay): string {
-  return `${twoDigits(Math.floor(minutes / MINUTES_PER_HOUR))}.${twoDigits(minutes % MINUTES_PER_HOUR)}`;
+  const { hour, minute } = splitMinOfDay(minutes);
+  return `${twoDigits(hour)}.${twoDigits(minute)}`;
 }
 
 export function formatLocalDate(date: Date): NightDate {

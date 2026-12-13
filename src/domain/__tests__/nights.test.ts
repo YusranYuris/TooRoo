@@ -82,3 +82,11 @@ test('konfirmasi terlambat meminta pemicu, konfirmasi tepat waktu tidak', () => 
   expect(needsTrigger(confirmNight(night, 340))).toBe(false);
   expect(needsTrigger({ ...confirmNight(night, 360), triggerSkipped: true })).toBe(false);
 });
+
+test.each([
+  ['00.55', 415, true], ['01.05', 425, false], ['03.00', 540, false], ['23.30', 330, true],
+])('target 00.45: tidur %s (nightMin %i) tercapai = %s', (_label, actualMin, hit) => {
+  const night = confirmNight(createPendingNight(NIGHT, 405), actualMin);
+  expect(night.hit).toBe(hit);
+  expect(needsTrigger(night)).toBe(!hit);
+});

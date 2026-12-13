@@ -1,4 +1,6 @@
-import { finalTarget, formatNightMin, fromNight, toNight } from '../time';
+import {
+  finalTarget, formatNightMin, fromNight, minOfDayToNightMin, splitMinOfDay, toMinOfDay, toNight,
+} from '../time';
 
 describe('konversi waktu malam', () => {
   test.each([
@@ -22,4 +24,12 @@ describe('konversi waktu malam', () => {
     expect(finalTarget(420)).toBe(300);
     expect(formatNightMin(finalTarget(420, 480))).toBe('23.00');
   });
+});
+
+test.each([
+  [0, 45, 405], [1, 5, 425], [3, 0, 540], [23, 30, 330],
+])('picker %i:%i menjadi nightMin %i', (hour, minute, nightMin) => {
+  const picked = toMinOfDay(hour, minute);
+  expect(splitMinOfDay(picked)).toEqual({ hour, minute });
+  expect(minOfDayToNightMin(picked)).toBe(nightMin);
 });

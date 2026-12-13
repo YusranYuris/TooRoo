@@ -47,6 +47,12 @@ export function useMorningLog(at: Date) {
     }
   }
 
+  // Jawaban baru membuka lagi sheet pemicu, walau sebelumnya pernah ditutup untuk malam ini.
+  const answer = (date: NightDate, actualMin?: NightMin) => {
+    setDismissedDate(null);
+    confirmLastNight(date, actualMin);
+  };
+
   return {
     log: pending && guess !== null ? {
       guess: formatNightMin(guess),
@@ -54,11 +60,11 @@ export function useMorningLog(at: Date) {
       delta: deltaLabel(guess - pending.targetMin),
     } : null,
     sheet,
-    confirm: () => { confirmLastNight(nightDate); },
+    confirm: () => answer(nightDate),
     edit: () => setEditingDate(nightDate),
     skip: () => { skipLastNight(nightDate); },
     saveTime: (date: NightDate, actualMin: NightMin) => {
-      confirmLastNight(date, actualMin);
+      answer(date, actualMin);
       setEditingDate(null);
     },
     saveTrigger: (date: NightDate, triggerId: TriggerId, note: string) => { saveTrigger(date, triggerId, note); },

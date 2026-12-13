@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { now } from '../domain/clock';
 import { canSendAnotherNudge, snoozeUntil } from '../domain/nudge';
-import { formatMinOfDay, MINUTES_PER_HOUR } from '../domain/time';
+import { formatMinOfDay, toMinOfDay } from '../domain/time';
 import type { Deferral } from '../domain/types';
 import { useAppStore } from '../store/useAppStore';
 
@@ -24,7 +24,7 @@ export function useNotificationDeferSheet() {
 
   function displayUntil(minutes: Deferral['minutes']): string {
     const until = snoozeUntil(at, minutes);
-    return formatMinOfDay(until.getHours() * MINUTES_PER_HOUR + until.getMinutes());
+    return formatMinOfDay(toMinOfDay(until.getHours(), until.getMinutes()));
   }
 
   return { opened, canNudge, nudgeEnabled, apply, close, displayUntil };

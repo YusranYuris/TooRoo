@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { MORNING_RULES, ONBOARDING_RULES, RULES } from '../../config/rules';
 import { ONBOARDING_COPY } from '../../content/onboarding';
-import { HOURS_PER_DAY, MINUTES_PER_HOUR } from '../../domain/time';
+import { HOURS_PER_DAY, MINUTES_PER_HOUR, splitMinOfDay, toMinOfDay } from '../../domain/time';
 import { theme } from '../theme';
 import { OnboardingText } from './OnboardingText';
 import { WheelColumn } from './WheelColumn';
@@ -44,20 +44,19 @@ export function OnboardingTimeWheel({ mode, value, onChange }: {
   onChange: (value: number) => void;
 }) {
   const options = OPTIONS[mode];
-  const hour = Math.floor(value / MINUTES_PER_HOUR);
-  const minute = value % MINUTES_PER_HOUR;
+  const { hour, minute } = splitMinOfDay(value);
   return (
     <View style={styles.row}>
       <WheelColumn
         side="left" options={options.hours} value={hour} label={options.hourLabel}
-        onChange={(next) => onChange(next * MINUTES_PER_HOUR + minute)}
+        onChange={(next) => onChange(toMinOfDay(next, minute))}
       />
       <View style={styles.separatorBox}>
         <OnboardingText aria-hidden style={styles.separator}>.</OnboardingText>
       </View>
       <WheelColumn
         side="right" options={options.minutes} value={minute} label={options.minuteLabel}
-        onChange={(next) => onChange(hour * MINUTES_PER_HOUR + next)}
+        onChange={(next) => onChange(toMinOfDay(hour, next))}
       />
     </View>
   );

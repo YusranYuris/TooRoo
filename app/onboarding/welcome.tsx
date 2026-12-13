@@ -1,10 +1,9 @@
-import { Redirect } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { COPY } from '@/content/copy';
 import { FOUNDATION_COPY } from '@/content/foundation';
 import { ONBOARDING_COPY } from '@/content/onboarding';
-import { useOnboardingRoute } from '@/hooks/useOnboardingRoute';
+import { useResumeOnboarding } from '@/hooks/useResumeOnboarding';
 import { useWelcome } from '@/hooks/useWelcome';
 import { AppIcon } from '@/ui/components/AppIcon';
 import { IconBadge } from '@/ui/components/IconBadge';
@@ -21,9 +20,15 @@ const NEVER = COPY['ob.welcome.never'].split(' · ');
 const NEVER_ICONS = ['micOff', 'pinOff', 'eyeOff', 'medical'] as const;
 
 export default function Welcome() {
-  const resume = useOnboardingRoute('welcome');
+  const resuming = useResumeOnboarding();
   const { allow, skip, pending } = useWelcome();
-  if (resume) return <Redirect href={resume} />;
+  if (resuming) {
+    return (
+      <ScreenContainer scroll={false}>
+        <ActivityIndicator color={theme.color.accentSoft} accessibilityLabel={FOUNDATION_COPY.loading} />
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer>

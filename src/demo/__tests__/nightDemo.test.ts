@@ -2,14 +2,16 @@ import { PermissionStatus } from 'expo';
 import * as Notifications from 'expo-notifications';
 
 import { now, setClockOffset } from '../../domain/clock';
+import { needsTrigger } from '../../domain/nights';
+import { minOfDayToNightMin, toMinOfDay } from '../../domain/time';
 import { appStoreReady, useAppStore } from '../../store/useAppStore';
 
 const DATE = '2026-12-13';
 
-function onboard(notifications: boolean) {
+function onboard(notifications: boolean, baselineBedtimeMin = 390) {
   const store = useAppStore.getState();
   store.beginAssessment(notifications);
-  store.updateOnboarding({ step: 'target', bpsSkipped: true, baselineBedtimeMin: 390 });
+  store.updateOnboarding({ step: 'target', bpsSkipped: true, baselineBedtimeMin });
   store.finishOnboarding();
 }
 
@@ -82,5 +84,21 @@ test('simulasi log pagi: konfirmasi, lalu pemicu tersimpan', async () => {
     expect(useAppStore.getState().saveTrigger(DATE, 'scroll', '  ')).toBe(true);
     expect(useAppStore.getState().nights[DATE]).toMatchObject({ triggerId: 'scroll', triggerNote: null });
     expect(useAppStore.getState().skipTrigger(DATE)).toBe(false);
+  });
+});
+
+test.each([
+  ['Ya, tepat (dugaan = target + 30)', undefined, 435],
+  ['Ubah 01.05', minOfDayToNightMin(toMinOfDay(1, 5)), 425],
+  ['Ubah 03.00', minOfDayToNightMin(toMinOfDay(3, 0)), 540],
+])('target 00.45, log pagi "%s" memunculkan pemicu', async (_label, picked, actualMin) => {
+  await withClock(new Date(2026, 11, 13, 13), async () => {
+    onboard(false, 420);
+    await useAppStore.getState().sendDemoNotification('morning');
+    expect(useAppStore.getState().confirmLastNight(DATE, picked)).toBe(true);
+
+    const night = useAppStore.getState().nights[DATE];
+    expect(night).toMatchObject({ nightDate: DATE, targetMin: 405, status: 'confirmed', actualMin, hit: false });
+    expect(night && needsTrigger(night)).toBe(true);
   });
 });
