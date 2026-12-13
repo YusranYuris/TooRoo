@@ -10,6 +10,4 @@ export const FOUNDATION_COPY = {
   retry: 'Coba lagi',
   back: 'Kembali',
   close: 'Tutup',
-  previewTabs: 'Pratinjau tab',
-  exitPreview: 'Keluar dari pratinjau',
 } as const;

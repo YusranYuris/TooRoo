@@ -1,11 +1,12 @@
 import { RULES } from '../config/rules';
 import type { MinOfDay, NightDate, NightMin } from './types';
 
-const MINUTES_PER_HOUR = 60;
-const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+export const MINUTES_PER_HOUR = 60;
+export const HOURS_PER_DAY = 24;
+export const MINUTES_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR;
 const NIGHT_START_MIN = RULES.NIGHT_START_HOUR * MINUTES_PER_HOUR;
 const NIGHT_END_MIN = RULES.NIGHT_END_HOUR * MINUTES_PER_HOUR;
-const MIDNIGHT_NIGHT_MIN = MINUTES_PER_DAY - NIGHT_START_MIN;
+export const MIDNIGHT_NIGHT_MIN = MINUTES_PER_DAY - NIGHT_START_MIN;
 
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
@@ -19,11 +20,8 @@ export function toNight(date: Date): { nightDate: NightDate; nightMin: NightMin 
   const start = new Date(date);
   if (beforeNoon) start.setDate(start.getDate() - 1);
 
-  const year = String(start.getFullYear()).padStart(4, '0');
-  const month = twoDigits(start.getMonth() + 1);
-  const day = twoDigits(start.getDate());
   return {
-    nightDate: `${year}-${month}-${day}`,
+    nightDate: formatLocalDate(start),
     nightMin: clockMinutes - NIGHT_START_MIN + (beforeNoon ? MINUTES_PER_DAY : 0),
   };
 }
@@ -36,9 +34,21 @@ export function fromNight(nightDate: NightDate, nightMin: NightMin): Date {
 }
 
 export function formatNightMin(nightMin: NightMin): string {
+  return formatMinOfDay(nightMinToMinOfDay(nightMin));
+}
+
+export function nightMinToMinOfDay(nightMin: NightMin): MinOfDay {
   const minutes = NIGHT_START_MIN + nightMin;
-  const clockMinutes = ((minutes % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
-  return `${twoDigits(Math.floor(clockMinutes / MINUTES_PER_HOUR))}.${twoDigits(clockMinutes % MINUTES_PER_HOUR)}`;
+  return ((minutes % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+}
+
+export function formatMinOfDay(minutes: MinOfDay): string {
+  return `${twoDigits(Math.floor(minutes / MINUTES_PER_HOUR))}.${twoDigits(minutes % MINUTES_PER_HOUR)}`;
+}
+
+export function formatLocalDate(date: Date): NightDate {
+  const year = String(date.getFullYear()).padStart(4, '0');
+  return `${year}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
 }
 
 export function finalTarget(wake: MinOfDay, ideal: number = RULES.IDEAL_SLEEP_MIN): NightMin {

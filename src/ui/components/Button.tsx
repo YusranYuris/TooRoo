@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { theme } from '../theme';
@@ -8,6 +9,8 @@ export interface ButtonProps {
   accessibilityLabel?: string;
   onPress: () => void;
   disabled?: boolean;
+  warm?: boolean;
+  icon?: ReactNode;
 }
 
 export function Button({
@@ -15,6 +18,8 @@ export function Button({
   accessibilityLabel = label,
   onPress,
   disabled = false,
+  warm = false,
+  icon,
   variant,
 }: ButtonProps & { variant: 'primary' | 'secondary' }) {
   const primary = variant === 'primary';
@@ -34,10 +39,12 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         primary ? styles.primary : styles.secondary,
+        primary && warm && styles.warm,
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}
     >
+      {icon}
       <Text style={[styles.label, primary && styles.primaryLabel]}>{label}</Text>
     </Pressable>
   );
@@ -46,6 +53,8 @@ export function Button({
 const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
+    flexDirection: 'row',
+    gap: theme.space(2),
     justifyContent: 'center',
     minHeight: theme.tapTarget,
     paddingHorizontal: theme.space(4),
@@ -53,9 +62,10 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.button,
   },
   primary: { backgroundColor: theme.color.accent },
+  warm: { backgroundColor: theme.color.accentSoft },
   secondary: { backgroundColor: theme.color.surfaceAlt },
   pressed: { opacity: 0.76 },
   disabled: { opacity: 0.5 },
-  label: { color: theme.color.text, fontFamily: theme.font.family, fontSize: theme.font.body, textAlign: 'center' },
+  label: { flexShrink: 1, color: theme.color.text, fontFamily: theme.font.family, fontSize: theme.font.body, textAlign: 'center' },
   primaryLabel: { color: theme.color.accentText },
 });

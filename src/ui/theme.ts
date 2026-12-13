@@ -17,5 +17,5 @@ export const theme = {
   radius: { card: 20, button: 16, chip: 999, sheet: 28 },
   space: (n: number) => n * 4,
   tapTarget: 52,
-  motion: { slow: 450, fade: 600 },
+  motion: { quick: 300, slow: 450, fade: 600 },
 };

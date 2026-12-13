@@ -8,12 +8,14 @@ interface ChipProps {
   accessibilityLabel?: string;
   selected?: boolean;
   warm?: boolean;
+  solidSelected?: boolean;
   onPress?: () => void;
 }
 
-export function Chip({ label, accessibilityLabel = label, selected = false, warm = false, onPress }: ChipProps) {
+export function Chip({ label, accessibilityLabel = label, selected = false, warm = false, solidSelected = false, onPress }: ChipProps) {
   const tint = (warm || selected) && styles.warm;
-  const text = <Text style={[styles.label, tint && styles.highlight]}>{label}</Text>;
+  const solid = selected && solidSelected;
+  const text = <Text style={[styles.label, tint && styles.highlight, solid && styles.selectedLabel]}>{label}</Text>;
 
   if (!onPress) return <View style={[styles.chip, tint]}>{text}</View>;
 
@@ -26,7 +28,7 @@ export function Chip({ label, accessibilityLabel = label, selected = false, warm
         void Haptics.selectionAsync().catch(() => {});
         onPress();
       }}
-      style={({ pressed }) => [styles.chip, styles.touchTarget, tint, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.chip, styles.touchTarget, tint, solid && styles.selected, pressed && styles.pressed]}
     >
       {text}
     </Pressable>
@@ -46,5 +48,7 @@ const styles = StyleSheet.create({
   warm: { backgroundColor: theme.color.chipWarm },
   label: { color: theme.color.textMuted, fontFamily: theme.font.family, fontSize: theme.font.small },
   highlight: { color: theme.color.accentSoft },
+  selected: { backgroundColor: theme.color.accent },
+  selectedLabel: { color: theme.color.accentText },
   pressed: { opacity: 0.76 },
 });

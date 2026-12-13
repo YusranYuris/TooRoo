@@ -1,0 +1,63 @@
+import { StyleSheet, View } from 'react-native';
+
+import { ONBOARDING_RULES } from '../../config/rules';
+import { ONBOARDING_COPY } from '../../content/onboarding';
+import { HOURS_PER_DAY, MINUTES_PER_HOUR } from '../../domain/time';
+import { theme } from '../theme';
+import { OnboardingText } from './OnboardingText';
+import { WheelColumn } from './WheelColumn';
+
+function makeHours(first: number, last: number) {
+  const count = ((last - first + HOURS_PER_DAY) % HOURS_PER_DAY) + 1;
+  return Array.from({ length: count }, (_, index) => (first + index) % HOURS_PER_DAY);
+}
+
+function makeMinutes(step: number) {
+  return Array.from({ length: MINUTES_PER_HOUR / step }, (_, index) => index * step);
+}
+
+const OPTIONS = {
+  bed: {
+    hours: makeHours(ONBOARDING_RULES.BEDTIME_FIRST_HOUR, ONBOARDING_RULES.BEDTIME_LAST_HOUR),
+    minutes: makeMinutes(ONBOARDING_RULES.BEDTIME_MINUTE_STEP),
+    hourLabel: ONBOARDING_COPY.bedtimeHours,
+    minuteLabel: ONBOARDING_COPY.bedtimeMinutes,
+  },
+  wake: {
+    hours: makeHours(ONBOARDING_RULES.WAKE_FIRST_HOUR, ONBOARDING_RULES.WAKE_LAST_HOUR),
+    minutes: makeMinutes(ONBOARDING_RULES.WAKE_MINUTE_STEP),
+    hourLabel: ONBOARDING_COPY.wakeHours,
+    minuteLabel: ONBOARDING_COPY.wakeMinutes,
+  },
+};
+
+export function OnboardingTimeWheel({ mode, value, onChange }: {
+  mode: keyof typeof OPTIONS;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  const options = OPTIONS[mode];
+  const hour = Math.floor(value / MINUTES_PER_HOUR);
+  const minute = value % MINUTES_PER_HOUR;
+  return (
+    <View style={styles.row}>
+      <WheelColumn
+        options={options.hours} value={hour} label={options.hourLabel}
+        onChange={(next) => onChange(next * MINUTES_PER_HOUR + minute)}
+      />
+      <OnboardingText aria-hidden style={styles.separator}>.</OnboardingText>
+      <WheelColumn
+        options={options.minutes} value={minute} label={options.minuteLabel}
+        onChange={(next) => onChange(hour * MINUTES_PER_HOUR + next)}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center' },
+  separator: {
+    backgroundColor: theme.color.surfaceAlt, color: theme.color.accent, fontSize: theme.font.display,
+    paddingHorizontal: theme.space(1),
+  },
+});

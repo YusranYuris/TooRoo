@@ -24,3 +24,21 @@ export const RULES = {
   WEEK_LENGTH_NIGHTS: 7,           // [Laporan]
   MAX_WEEK_EXTENSION_NIGHTS: 7,    // perpanjangan maksimal bila malam valid < 4 [Keputusan]
 } as const;
+
+export const DEMO_NOTIFICATION_DELAY_SECONDS = 10;
+export const NOTIFICATION_LOOKAHEAD_NIGHTS = 3;
+
+export const ONBOARDING_RULES = {
+  BEDTIME_DEFAULT_MIN: 360,
+  BEDTIME_FIRST_HOUR: 20,
+  BEDTIME_LAST_HOUR: 4,
+  BEDTIME_MINUTE_STEP: 15,
+  WAKE_DEFAULT_MIN: 420,
+  WAKE_PRESETS: [300, 360, 420],
+  WAKE_FIRST_HOUR: 3,
+  WAKE_LAST_HOUR: 11,
+  WAKE_MINUTE_STEP: 5,
+  BPS_REVERSE_SUM: 6,
+  BPS_MID_FROM: 2.5,
+  BPS_HIGH_FROM: 3.5,
+} as const;
